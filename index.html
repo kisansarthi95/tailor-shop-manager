@@ -37,6 +37,8 @@
     const f=new File([data],filename,{type:data.type||'application/octet-stream'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
     const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  // straight download (no share sheet): files go to the phone's Download folder, which the gallery shows
+  downloads.download=async files=>{for(const {filename,data} of files){const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);await new Promise(r=>setTimeout(r,450))}};
   downloads.saveMany=async files=>{const fs=files.map(({filename,data})=>new File([data],filename,{type:data.type||'image/jpeg'}));
     if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
     for(const f of files)await downloads.save(f)};
@@ -1620,7 +1622,7 @@ async function downloadPhotos(o,g,l){
   for(const a of all){const cv=await labelPhoto(a.ph,a.p,c,o,l);if(!cv)continue;const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
     const nm=`${(l.tag||o.no||'order').replace(/[^\w-]+/g,'-')}-${a.p==='x'?'photo':(G(a.p)?.en||a.p).toLowerCase().replace(/[^a-z0-9]+/g,'-')}${all.filter(z=>z.p===a.p).length>1?'-'+(a.i+1):''}.jpg`;files.push({filename:nm,data:blob})}
   if(!files.length){toast('ફોટો ખૂલી ન શક્યો');return}
-  try{if(dls.saveMany&&files.length>1)await dls.saveMany(files);else for(const f of files)await dls.save(f);toast(files.length+' ફોટા ડાઉનલોડ થયા')}
+  try{if(dls.download){await dls.download(files);toast(files.length+' ફોટા ગેલેરીમાં (Download) સેવ થયા')}else{for(const f of files)await dls.save(f);toast(files.length+' ફોટા ડાઉનલોડ થયા')}}
   catch(e){if(e?.code==='declined')return;toast(e?.code==='host_unavailable'?'આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો':'ડાઉનલોડ ન થયું: '+(e.message||''))}
 }
 async function saveImg(canvas,name,text){
