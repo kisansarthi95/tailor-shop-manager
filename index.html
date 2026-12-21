@@ -141,15 +141,14 @@ button{cursor:pointer}
 .facer{display:flex;gap:12px;align-items:center}.facer img{width:72px;height:72px;border-radius:var(--r);object-fit:cover;flex:none;border:1px solid var(--n100)}.facer>div{display:grid;gap:2px}
 .kinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.kinfo span{background:var(--n50);border-radius:var(--r);padding:8px;font-size:12px;color:var(--n600);text-align:center}.kinfo b{display:block;font-size:15px;color:var(--n900)}
 .mcbtn{margin-top:12px;width:100%}
-/* motion (only while .anim is on, right after a screen opens) */
+/* motion: blocks animate each time they scroll into view */
 @keyframes mvUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes mvGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes mvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes mvFade{from{opacity:0}to{opacity:1}}
-.anim>.card,.anim>.stats>.stat,.anim>.otiles,.anim .list>.rw,.anim>.remd{animation:mvUp .42s cubic-bezier(.2,.7,.2,1) both}
-.anim>.card:nth-of-type(2),.anim>.stats>.stat:nth-child(2){animation-delay:.05s}.anim>.card:nth-of-type(3),.anim>.stats>.stat:nth-child(3){animation-delay:.1s}
-.anim>.card:nth-of-type(4),.anim>.stats>.stat:nth-child(4){animation-delay:.15s}.anim>.card:nth-of-type(n+5){animation-delay:.2s}
-.anim .list>.rw:nth-child(2){animation-delay:.04s}.anim .list>.rw:nth-child(3){animation-delay:.08s}.anim .list>.rw:nth-child(4){animation-delay:.12s}.anim .list>.rw:nth-child(n+5){animation-delay:.16s}
+.mv-wait{opacity:0;transform:translateY(14px)}
+.mv-on{animation:mvUp .45s cubic-bezier(.2,.7,.2,1) both}
+.stats>.stat.mv-on:nth-child(2n){animation-delay:.06s}
 .mv-on .bars i,.mv-on .bars .stk{transform-origin:bottom;animation:mvGrowY .8s cubic-bezier(.2,.7,.2,1) both}
 .mv-on .bars div:nth-child(2) i,.mv-on .bars div:nth-child(2) .stk{animation-delay:.06s}.mv-on .bars div:nth-child(3) i,.mv-on .bars div:nth-child(3) .stk{animation-delay:.12s}
 .mv-on .bars div:nth-child(4) i,.mv-on .bars div:nth-child(4) .stk{animation-delay:.18s}.mv-on .bars div:nth-child(5) i,.mv-on .bars div:nth-child(5) .stk{animation-delay:.24s}
@@ -158,7 +157,22 @@ button{cursor:pointer}
 .mv-on .stepper span{transform-origin:left;animation:mvGrowX .45s cubic-bezier(.2,.7,.2,1) both}.mv-on .stepper span:nth-child(2){animation-delay:.06s}.mv-on .stepper span:nth-child(3){animation-delay:.12s}.mv-on .stepper span:nth-child(4){animation-delay:.18s}.mv-on .stepper span:nth-child(5){animation-delay:.24s}.mv-on .stepper span:nth-child(6){animation-delay:.3s}.mv-on .stepper span:nth-child(7){animation-delay:.36s}
 .mv-on .pop .t i,.mv-on .pbar i{transform-origin:left;animation:mvGrowX .7s cubic-bezier(.2,.7,.2,1) .15s both}
 .mv-wait .bars i,.mv-wait .bars .stk{transform:scaleY(0)}.mv-wait .pop .t i,.mv-wait .pbar i,.mv-wait .stepper span{transform:scaleX(0)}.mv-wait .bars em{opacity:0}
-@media (prefers-reduced-motion:reduce){.anim *,.mv-on *{animation:none!important;transition:none!important}.mv-wait *{transform:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){.mv-on,.mv-on *{animation:none!important;transition:none!important}.mv-wait,.mv-wait *{transform:none!important;opacity:1!important}}
+.hero.hero2{display:block;padding:16px 16px 32px}
+.hero2 .htop{display:flex;justify-content:space-between;align-items:center;gap:8px}.hero2 .hg{color:var(--semi);font-size:14px;font-weight:700}
+.hero2 .hdt{font-size:12.5px;color:#9ca3af;display:flex;gap:8px;align-items:center}.hero2 .hdt .chip{min-height:24px;padding:2px 10px;font-size:12px}
+.hpara{margin:12px 0 0;font-size:16px;line-height:1.6;color:#d1d5db}.hpara b{color:#fff;font-weight:800}.hpara b.y{color:var(--semi)}.hpara b.r{color:#fca5a5}
+.thread{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin:20px 0 4px;padding-top:0}
+.tline{position:absolute;z-index:2;pointer-events:none;left:18px;right:18px;top:23px;height:0;border-top:2px dashed rgba(245,180,0,.55)}
+.needle{position:absolute;top:-13px;left:0;width:24px;height:24px;color:var(--semi);animation:needleRun 5.5s ease-in-out infinite}
+.needle svg{width:24px;height:24px}
+@keyframes needleRun{0%{left:0;transform:rotate(0)}48%{left:calc(100% - 24px);transform:rotate(0)}50%{left:calc(100% - 24px);transform:scaleX(-1)}98%{left:0;transform:scaleX(-1)}100%{left:0;transform:rotate(0)}}
+.bead{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#fff;font:inherit;min-width:44px;cursor:pointer}
+.bead .bd{width:var(--z);height:var(--z);border-radius:50%;background:var(--c);display:grid;place-items:center;margin-top:calc((46px - var(--z))/2);box-shadow:0 0 0 4px #111827}
+.bead .bd b{font-size:14px;font-weight:800;color:#111827}.bead small{font-size:11px;color:#9ca3af;font-weight:600;white-space:nowrap}
+.mv-on .bead .bd{animation:beadPop .5s cubic-bezier(.3,1.4,.5,1) var(--d) both}
+@keyframes beadPop{from{transform:scale(0)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.needle{animation:none}}
 </style>
 </head>
 <body>
@@ -804,32 +818,35 @@ function render(){
 // runs only when a screen is opened (not on every data refresh), and never when the phone asks for reduced motion
 let motionKey='';
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// number count-up that can run again every time its block comes back on screen
 function countPrep(el){
-  if(el.dataset.cu)return null;const t=el.textContent;const m=t.match(/[\d][\d,]*(\.\d+)?/);if(!m)return null;
+  const t=el.dataset.cuT||el.textContent;const m=t.match(/[\d][\d,]*(\.\d+)?/);if(!m)return null;
   const raw=m[0],target=parseFloat(raw.replace(/,/g,''));if(!isFinite(target)||target===0)return null;
-  const dec=(m[1]||'').length?m[1].length-1:0,comma=raw.includes(','),pre=t.slice(0,m.index),post=t.slice(m.index+raw.length);
+  el.dataset.cuT=t;const dec=(m[1]||'').length?m[1].length-1:0,comma=raw.includes(','),pre=t.slice(0,m.index),post=t.slice(m.index+raw.length);
   const fmt=v=>{const n=dec?v.toFixed(dec):String(Math.round(v));return comma?Number(n).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):n};
-  el.dataset.cu=1;el.textContent=pre+fmt(0)+post;
-  return (dur=800,delay=0)=>{const t0=performance.now()+delay;const step=now=>{if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(target*e)+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)};
+  let tok=0;
+  return {reset(){tok++;el.textContent=pre+fmt(0)+post},
+    run(dur=800,delay=0){const my=++tok;const t0=performance.now()+delay;const step=now=>{if(my!==tok||!el.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(target*e)+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)}};
 }
-const NUMSEL='.stat .n, .sum b, .dc b, .lg b, .stab b, .pop b, .bars em, .ostrip b, .advl b';
+const NUMSEL='.hpara b, .bead b, .stat .n, .sum b, .dc b, .lg b, .stab b, .pop b, .bars em, .ostrip b, .advl b';
 let mvIO=null;
 function motion(){
   const key=[view.v,view.oid,view.cid,view.kid,view.f,view.ws2,view.kt,view.per].join('|');
   if(key===motionKey||RM()||!('IntersectionObserver' in window))return;motionKey=key;
-  app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');
-  clearTimeout(motion.t);motion.t=setTimeout(()=>app.classList.remove('anim'),1600);
   mvIO?.disconnect();
-  // every block with numbers or a chart waits until it is on screen, then counts / grows / draws
-  const blocks=[...app.querySelectorAll('.stats, .card, .stabs, .ostrip')].filter(b=>!b.parentElement.closest('.card, .stats')&&(b.querySelector(NUMSEL+', .bars, .donut, .pop, .stepper')||b.matches('.stabs, .ostrip')));
-  const run=b=>{b.classList.remove('mv-wait');b.classList.add('mv-on');
-    (b._cu||[]).forEach((f,i)=>f(800,Math.min(i,8)*45));
+  // each block (card / stat row / chart) animates every time it scrolls into view, and resets when it leaves
+  const blocks=[...app.querySelectorAll('.hero, .stats>.stat, .card, .stabs, .ostrip, .otiles, .remd, h3')].filter(b=>!b.parentElement.closest('.card'));
+  const donutReset=b=>b.querySelectorAll('.donut svg circle[stroke-dasharray]').forEach(c=>{const C=c.getAttribute('stroke-dasharray').split(' ')[1];if(C){c.style.transition='none';c.style.strokeDasharray=`0 ${C}`}});
+  const enter=b=>{b.classList.remove('mv-wait');void b.offsetWidth;b.classList.add('mv-on');
+    (b._cu||[]).forEach((f,i)=>f.run(800,Math.min(i,8)*45));
     b.querySelectorAll('.donut svg circle[stroke-dasharray]').forEach((c,i)=>{const [L,C]=c.getAttribute('stroke-dasharray').split(' ');if(!C)return;
       c.style.transition='none';c.style.strokeDasharray=`0 ${C}`;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition=`stroke-dasharray .9s cubic-bezier(.2,.7,.2,1) ${i*110}ms`;c.style.strokeDasharray=`${L} ${C}`}))})};
-  mvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mvIO.unobserve(e.target);run(e.target)}}),{threshold:.25});
-  blocks.forEach(b=>{b._cu=[...b.querySelectorAll(NUMSEL)].map(countPrep).filter(Boolean);b.classList.add('mv-wait');
-    b.querySelectorAll('.donut svg circle[stroke-dasharray]').forEach(c=>{const C=c.getAttribute('stroke-dasharray').split(' ')[1];if(C)c.style.strokeDasharray=`0 ${C}`});
-    mvIO.observe(b)});
+  const leave=b=>{if(document.activeElement&&b.contains(document.activeElement))return;b.classList.remove('mv-on');b.classList.add('mv-wait');(b._cu||[]).forEach(f=>f.reset());donutReset(b)};
+  // enter: once the block is a little way into the screen; leave: only when it is fully off screen
+  const inIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.classList.contains('mv-on'))enter(e.target)}),{rootMargin:'0px 0px -8% 0px',threshold:0});
+  const outIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&e.target.classList.contains('mv-on'))leave(e.target)}),{threshold:0});
+  mvIO={disconnect(){inIO.disconnect();outIO.disconnect()}};
+  blocks.forEach(b=>{b._cu=[...b.querySelectorAll(NUMSEL)].map(countPrep).filter(Boolean);b._cu.forEach(f=>f.reset());b.classList.add('mv-wait');donutReset(b);inIO.observe(b);outIO.observe(b)});
 }
 function rerender(fn){const y=scrollY;fn();scrollTo(0,y)}
 
@@ -909,10 +926,15 @@ function dash(){
   const st=(ic,c,l,n,s,go,cls)=>`<button type="button" class="stat ${cls||''}" style="--c:${c}" ${go?`data-go="${go}"`:''}><div class="hd"><span class="ico">${ico(ic)}</span>${l}</div><div class="n">${n}</div><div class="s">${s}</div></button>`;
   const perL={today:'આજે',month:'આ મહિને',year:'આ વર્ષે',all:'બધો સમય'};
   app.innerHTML=`
-  <div class="hero"><div class="hx"><div class="hg">${greet()}</div><h1>${esc(shop())}</h1>
-   <p>આજે <b>${dueToday.length}</b> ડિલિવરી • <b>${inWork}</b> કપડાં કામમાં • <b>${ready.length}</b> તૈયાર</p>
-   <div class="chips"><span class="chip">${esc(fmtD(t))}</span>${attn?`<span class="chip am">ધ્યાન: ${attn}</span>`:''}</div></div>
-   <div class="hart" aria-hidden="true">${HERO_SVG}</div><div class="tape tb"></div></div>
+  ${(()=>{const mk=t.slice(0,7);const mo=orders.filter(o=>(o.date||'').startsWith(mk)).length;
+    const got=orders.reduce((a,o)=>a+(o.pays||[]).filter(p=>(p.date||'').startsWith(mk)).reduce((b,p)=>b+num(p.amt),0),0);
+    const mxN=Math.max(1,...stages.map(x=>x.n));
+    return `<div class="hero hero2"><div class="htop"><span class="hg">${greet()}</span><span class="hdt">${esc(fmtD(t))}${attn?` <span class="chip am">ધ્યાન: ${attn}</span>`:''}</span></div>
+   <p class="hpara">આજે <b>${dueToday.length}</b> ડિલિવરી છે. <b>${inWork}</b> કપડાં કામમાં છે અને <b>${ready.length}</b> ઓર્ડર તૈયાર છે.<br>આ મહિને <b>${mo}</b> ઓર્ડર આવ્યા, <b class="y">${rs(got)}</b> જમા થયા${pending?` અને <b class="r">${rs(pending)}</b> ઉઘરાણી બાકી છે`:''}.</p>
+   <div class="thread" role="list" aria-label="કામ ક્યાં પહોંચ્યું">
+    <div class="tline"><i class="needle">${ico('needle')}</i></div>
+    ${stages.map((x,i)=>{const z=Math.round(30+16*x.n/mxN);return `<button type="button" class="bead" role="listitem" data-go="w:${x.k}" style="--c:${SCOL[x.k]};--z:${z}px;--d:${i*.12}s" aria-label="${esc(STATUS[x.k])}: ${x.n}"><span class="bd"><b>${x.n}</b></span><small>${esc(x.k==='finish'?'ફિનિશિંગ':x.k==='new'?'નવા':STATUS[x.k])}</small></button>`}).join('')}
+   </div><div class="tape tb"></div></div>`})()}
   ${attn||pendN?`<div class="attn"><div><b>${attn} ઓર્ડર પર ધ્યાન આપો</b><span>મોડા: ${late.length} • આજે ડિલિવરી: ${dueToday.length}${remN?' • આજે યાદ કરાવવા: '+remN:''} • બાકી: ${rs(pending)}</span></div><button type="button" class="btn sec cmp" data-go="${remN&&!late.length?'dues':'f:late'}">જુઓ</button></div>`:''}
   
   ${remN?`<div class="card remd"><div class="sh"><h2>${ico('clock','hi')}આજે યાદ કરાવવાના (${remN})</h2><button type="button" class="link" data-go="dues">બધા</button></div>
@@ -951,7 +973,7 @@ function dash(){
   const remOpen=cid=>{const c=customers.find(x=>x.id===cid);if(!c)return;paySheet(c,custDueAmt(cid),orders.filter(o=>o.customerId===cid&&bal(o)>0).map(o=>'#'+(o.no||'')).join(', '))};
   app.querySelectorAll('[data-rms]').forEach(b=>b.onclick=()=>remOpen(b.dataset.rms));
   app.querySelectorAll('[data-rmc]').forEach(b=>b.onclick=()=>go('customer',{cid:b.dataset.rmc}));
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='home'||g==='karigars'||g==='dues')go(g);else if(g.startsWith('d:'))go('orders',{f:'all',fd:g.slice(2)});else go('orders',{f:g.slice(2),fd:''})});
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('w:')){view.ws2=g.slice(2);go('karigars',{kt:'work',ws2:g.slice(2)})}else if(g==='home'||g==='karigars'||g==='dues')go(g);else if(g.startsWith('d:'))go('orders',{f:'all',fd:g.slice(2)});else go('orders',{f:g.slice(2),fd:''})});
   bindRows();
 }
 const SCOL={new:'#f5b400',cut:'#c7d2fe',stitch:'#818cf8',finish:'#4f46e5',trial:'#312e81',ready:'#16a34a',done:'#9ca3af'};
