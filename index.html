@@ -37,6 +37,9 @@
     const f=new File([data],filename,{type:data.type||'application/octet-stream'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
     const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  downloads.saveMany=async files=>{const fs=files.map(({filename,data})=>new File([data],filename,{type:data.type||'image/jpeg'}));
+    if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
+    for(const f of files)await downloads.save(f)};
   window.__rt={local:true,use:async n=>{if(n==='db')return db;if(n==='user')return user;if(n==='downloads')return downloads;throw new Error('not available')}};
   // ----- backup / restore -----
   window.tsBackup=async()=>{await ready;const data={app:'tailor-shop-manager',v:1,at:new Date().toISOString(),docs:Object.fromEntries(mem)};
@@ -132,6 +135,7 @@ button{cursor:pointer}
 .paidok{display:flex;gap:12px;align-items:center;background:var(--ok-t);border:1.5px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:var(--r);padding:16px;margin:16px 0 4px;color:var(--ok)}
 .paidok>svg{width:36px;height:36px;flex:none;background:var(--ok);color:#fff;border-radius:50%;padding:7px}.paidok b{display:block;font-size:17px}.paidok span{font-size:13px;color:var(--n600)}
 .sacts .btn.ghost,.sheet .btn.ghost{background:var(--n50);border-color:var(--n100);color:var(--n600)}
+.dlph{width:64px;height:64px;border-radius:var(--r);border:1.5px solid color-mix(in srgb,var(--act) 30%,transparent);background:var(--act-t);color:var(--act);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;padding:0}.dlph svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1462,7 +1466,7 @@ const karName=id=>id==='self'?'પોતે':(settings.karigars||[]).find(k=>k.i
 function thumbsView(g,l){
   const parts=g.type==='a'?['x']:g.parts;
   const all=parts.flatMap(p=>(l.photos?.[p]||[]).map(ph=>({...ph,p})));
-  return all.length?`<div class="thumbs">${all.map(ph=>`<span class="th"><a href="${esc(src(ph.img))}" target="_blank" rel="noopener"><img src="${esc(src(ph.img))}" alt="કાપડ"></a><i>${esc(g.type==='a'?'ફોટો':short(gName(ph.p)))}</i></span>`).join('')}</div>`:(g.type==='a'?'':'<div class="mut" style="font-size:12.5px">કાપડનો ફોટો નથી</div>');
+  return all.length?`<div class="thumbs">${all.map(ph=>`<span class="th"><a href="${esc(src(ph.img))}" target="_blank" rel="noopener"><img src="${esc(src(ph.img))}" alt="કાપડ"></a><i>${esc(g.type==='a'?'ફોટો':short(gName(ph.p)))}</i></span>`).join('')}<button type="button" class="dlph" data-dlp="${esc(g.id)}:${esc(l.id)}" aria-label="ફોટા ડાઉનલોડ કરો">${ico('down')}<span>ડાઉનલોડ</span></button></div>`:(g.type==='a'?'':'<div class="mut" style="font-size:12.5px">કાપડનો ફોટો નથી</div>');
 }
 function groupShow(g){
   const n=g.lines.length,isA=g.type==='a',sameM=g.same||n===1,lab=isA?'નંગ':'જોડ';
@@ -1517,6 +1521,7 @@ function orderShow(){
   $('#nxa')&&($('#nxa').onclick=async()=>{const nx=SK[si+1];L.forEach(x=>{if((x.l.status||'new')===st)x.l.status=nx});await save();toast('સ્ટેજ: '+STATUS[nx]);afterStage()});
   app.querySelectorAll('[data-nx]').forEach(b=>b.onclick=async()=>{const [gid,lid]=b.dataset.nx.split(':');const l=findG(gid)?.lines.find(x=>x.id===lid);if(!l)return;l.status=SK[SK.indexOf(l.status||'new')+1]||l.status;await save();afterStage()});
   app.querySelectorAll('[data-kar]').forEach(s=>s.onchange=async()=>{const [gid,lid]=s.dataset.kar.split(':');const g=findG(gid),l=g?.lines.find(x=>x.id===lid);if(!l)return;l.kar=s.value;if(s.value==='self')l.labour='';else if(s.value&&!num(l.labour))l.labour=String(catOf(g)?.labour??'');if(!s.value){l.labour='';l.lpaid=false}await save();toast(s.value?(s.value==='self'?'પોતાને સોંપ્યું':'કારીગરને સોંપ્યું'):'સોંપણી કાઢી')});
+  app.querySelectorAll('[data-dlp]').forEach(b=>b.onclick=()=>{const [gid,lid]=b.dataset.dlp.split(':');const g=cur.items.find(x=>x.id===gid);const l=g?.lines.find(x=>x.id===lid);if(g&&l)downloadPhotos(cur,g,l)});
   $('#takep')&&($('#takep').onclick=()=>takePayment(cur.customerId,cur.id));
   if(gl.length)bindStudio(c);
   $('#delO').onclick=async()=>{if(!await ask('આ ઓર્ડર ડિલીટ કરવો છે? આ પાછું નહીં આવે.'))return;const id=cur.id,cid=cur.customerId;cur=null;try{await db.doc(base+'/lists/orders/'+id).delete();orders=orders.filter(o=>o.id!==id)}catch(e){toast(e.message)}view={...view,v:'customer',cid};render()};
@@ -1595,6 +1600,29 @@ PRESENTATION:
 function sheet(html,bind){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(sh);
   const close=()=>sh.remove();sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-x]'))close()});bind?.(sh,close);return {sh,close}}
 let dls=null;window.__rt?.use?.('downloads').then(d=>dls=d).catch(()=>{});
+// fabric photos with a label strip: part, customer, order and pair tag stay on the picture
+async function labelPhoto(ph,part,c,o,l){
+  const im=await loadIm(src(ph.img));if(!im)return null;const s=Math.max(Math.min(1,1600/Math.max(im.width,im.height)),Math.min(1080/im.width,1600/im.height));const w=Math.round(im.width*s),h=Math.round(im.height*s);
+  const band=Math.max(110,Math.round(w*.14));const cv=document.createElement('canvas');cv.width=Math.max(w,720);cv.height=h+band;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,(cv.width-w)/2,band,w,h);
+  x.fillStyle='#111827';x.fillRect(0,0,cv.width,band);x.fillStyle='#f5b400';x.fillRect(0,band-8,cv.width,8);
+  const f1=Math.round(band*.34),f2=Math.round(band*.22);await fontsReady();
+  const en=part==='x'?'':(G(part)?.en||'');const pn=part==='x'?'ફોટો':gName(part);
+  x.fillStyle='#fff';x.font=`800 ${f1}px ${FONT}`;x.textAlign='left';x.fillText(fitText(x,`${pn}${en?' ('+en.toUpperCase()+')':''}`,cv.width*.62),24,band*.46);
+  x.fillStyle='#f5b400';x.font=`700 ${f1}px ui-monospace,Menlo,monospace`;x.textAlign='right';x.fillText(l.tag?'#'+l.tag:'જોડ '+((g=>g?g.lines.indexOf(l)+1:'')(o.items.find(z=>z.lines.includes(l)))),cv.width-24,band*.46);
+  x.fillStyle='#d1d5db';x.font=`500 ${f2}px ${FONT}`;x.textAlign='left';x.fillText(fitText(x,`${c.name||''}${o.no?'  •  ઓર્ડર #'+o.no:''}  •  ${fmtD(o.date)}${ph.note?'  •  '+ph.note:''}`,cv.width-48),24,band*.8);
+  return cv;
+}
+async function downloadPhotos(o,g,l){
+  const c=custOf(o);const parts=g.type==='a'?['x']:g.parts;const all=parts.flatMap(p=>(l.photos?.[p]||[]).map((ph,i)=>({ph,p,i})));
+  if(!all.length)return;if(!dls){toast('અહીં ડાઉનલોડ નથી થઈ શકતું — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return}
+  toast('ફોટા તૈયાર થાય છે…');const files=[];
+  for(const a of all){const cv=await labelPhoto(a.ph,a.p,c,o,l);if(!cv)continue;const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+    const nm=`${(l.tag||o.no||'order').replace(/[^\w-]+/g,'-')}-${a.p==='x'?'photo':(G(a.p)?.en||a.p).toLowerCase().replace(/[^a-z0-9]+/g,'-')}${all.filter(z=>z.p===a.p).length>1?'-'+(a.i+1):''}.jpg`;files.push({filename:nm,data:blob})}
+  if(!files.length){toast('ફોટો ખૂલી ન શક્યો');return}
+  try{if(dls.saveMany&&files.length>1)await dls.saveMany(files);else for(const f of files)await dls.save(f);toast(files.length+' ફોટા ડાઉનલોડ થયા')}
+  catch(e){if(e?.code==='declined')return;toast(e?.code==='host_unavailable'?'આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો':'ડાઉનલોડ ન થયું: '+(e.message||''))}
+}
 async function saveImg(canvas,name,text){
   if(!dls){toast('અહીં ફોટો સેવ નથી થઈ શકતો — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return false}
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
