@@ -138,6 +138,7 @@ button{cursor:pointer}
 .paidok>svg{width:36px;height:36px;flex:none;background:var(--ok);color:#fff;border-radius:50%;padding:7px}.paidok b{display:block;font-size:17px}.paidok span{font-size:13px;color:var(--n600)}
 .sacts .btn.ghost,.sheet .btn.ghost{background:var(--n50);border-color:var(--n100);color:var(--n600)}
 .dlph{width:64px;height:64px;border-radius:var(--r);border:1.5px solid color-mix(in srgb,var(--act) 30%,transparent);background:var(--act-t);color:var(--act);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;padding:0}.dlph svg{width:20px;height:20px}
+.facer{display:flex;gap:12px;align-items:center}.facer img{width:72px;height:72px;border-radius:var(--r);object-fit:cover;flex:none;border:1px solid var(--n100)}.facer>div{display:grid;gap:2px}
 </style>
 </head>
 <body>
@@ -784,8 +785,8 @@ function rerender(fn){const y=scrollY;fn();scrollTo(0,y)}
 function src(p){return p?.a?('/_blob/'+p.a):(p?.d||'')}
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('ફોટો વાંચી ન શકાયો'));i.src=u})}
 async function shrink(file,max,q){const i=await loadImg(file);const s=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r({blob:b,canvas:c}),'image/jpeg',q))}
-async function storePhoto(file){
-  if(assets){try{const {blob}=await shrink(file,1800,.88);const r=await assets.upload(blob);return {a:r.id}}catch(e){console.warn(e)}}
+async function storePhoto(file,big){
+  if(assets){try{const {blob}=await shrink(file,big?2200:1800,.88);const r=await assets.upload(blob);return {a:r.id}}catch(e){console.warn(e)}}
   const {canvas}=await shrink(file,1280,.8);return {d:canvas.toDataURL('image/jpeg',.8)};
 }
 
@@ -800,9 +801,9 @@ const shop=()=>settings?.shopName||'Tailor';
 const MSG={
   hi:c=>`નમસ્તે ${c.name||''},\n${shop()} તરફથી.`,
   got:(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} માં તમારો ઓર્ડર મળી ગયો છે.\n${(o.items||[]).map(g=>`• ${g.name} × ${g.lines.length} — ${rs(g.lines.reduce((s,l)=>s+num(l.price),0))}`).join('\n')}${odue(o)?`\nડિલિવરી તારીખ: ${fmtD(odue(o))}`:''}\nકુલ: ${rs(otot(o))} | એડવાન્સ: ${rs(o.paid)} | બાકી: ${rs(bal(o))}\nઆભાર 🙏`,
-  ready:(c,o)=>`નમસ્તે ${c.name||''},\nતમારાં કપડાં તૈયાર છે ✅\nઅનુકૂળતાએ ${shop()} પરથી લઈ જશો.${bal(o)?`\nબાકી રકમ: ${rs(bal(o))}`:''}${settings?.phone?`\n📞 ${settings.phone}`:''}`,
+  ready:(c,o)=>`નમસ્તે ${c.name||''},\nતમારાં કપડાં તૈયાર છે ✅\nઅનુકૂળતાએ ${shop()} પરથી લઈ જશો.${bal(o)?`\nબાકી રકમ: ${rs(bal(o))}`:''}${settings?.phone?`\nફોન: ${settings.phone}`:''}${instaTxt()}`,
   pay:(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} — તમારા ઓર્ડરની બાકી રકમ ${rs(bal(o))} છે. અનુકૂળતાએ ચૂકવશો. આભાર 🙏`,
-  design:(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} — તમારા કપડાંની ડિઝાઇન જુઓ (ઇમેજ સાથે મોકલી છે).${odue(o)?`\nડિલિવરી તારીખ: ${fmtD(odue(o))}`:''}`,
+  design:(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} — તમારા કપડાંની ડિઝાઇન જુઓ (ઇમેજ સાથે મોકલી છે).${odue(o)?`\nડિલિવરી તારીખ: ${fmtD(odue(o))}`:''}${settings?.phone?`\nફોન: ${settings.phone}`:''}${instaTxt()}`,
   kar:k=>`નમસ્તે ${k.name||''},\n${shop()} તરફથી.`
 };
 const qtel=ph=>digits(ph).length>=11?`<a class="qt" href="tel:+${esc(digits(ph))}"><span class="qi">${ico('phone')}</span>ફોન</a>`:`<span class="qt" aria-disabled="true" style="opacity:.45"><span class="qi">${ico('phone')}</span>નંબર નથી</span>`;
@@ -1549,7 +1550,7 @@ function studioHTML(c,gl){
     <li><span>બનેલી ઇમેજ ફોનમાં <b>Download</b> કરો અને નીચે અપલોડ કરો.</span></li></ol>
    <label class="btn sec full">${ico('upload')}ChatGPT ઇમેજ અપલોડ કરો<input type="file" accept="image/*" id="dup" hidden></label>
    <div class="photos" style="margin-top:14px">${(cur.designs||[]).map(d=>`<div class="ph"><a href="${esc(src(d.img))}" target="_blank" rel="noopener"><img src="${esc(src(d.img))}" alt="AI outfit design"></a><div class="b"><span class="mut">${esc(fmtD(d.date))}${d.label?' • '+esc(d.label):''}</span>
-     <a class="btn cmp" href="${esc(src(d.img))}" target="_blank" rel="noopener">ખોલો / Save</a>
+     <button type="button" class="btn wa cmp" data-shd="${esc(d.id)}">${ico('chat')}શેર કરો</button>
      ${digits(c.phone).length>=11?`<a class="btn sec cmp" href="${esc(waHref(c.phone,MSG.design(c,cur)))}" target="_blank" rel="noopener">${ico('chat')}WhatsApp</a>`:''}
      <button type="button" class="link danger" data-rmd="${esc(d.id)}">કાઢો</button></div></div>`).join('')}</div>
    <div class="note">આ ChatGPT દ્વારા બનેલી <b>2D ઇમેજ</b> છે — 3D મોડેલ નથી. તે ડિઝાઇનનું વિઝ્યુઅલ અનુમાન છે; વાસ્તવિક ફિટિંગની ગેરંટી નથી. ChatGPT ની ઉપલબ્ધતા, ઇમેજ લિમિટ અને પ્લાનના નિયમો ChatGPT મુજબ લાગુ પડે છે. ગ્રાહકનાં મૂળ માપ અને કાપડના ફોટા અલગ સાચવેલા રહે છે.</div>
@@ -1559,11 +1560,14 @@ function bindStudio(c){
   updatePrompt();
   $('#ai_l')&&($('#ai_l').onchange=e=>{view.ail=e.target.value;updatePrompt()});
   ['front','back','side'].forEach(k=>$('#v_'+k).onchange=()=>{cur.views={front:$('#v_front').checked,back:$('#v_back').checked,side:$('#v_side').checked};updatePrompt();flushOrder()});
+  app.querySelectorAll('[data-shd]').forEach(b=>b.onclick=async()=>{const d=(cur.designs||[]).find(x=>x.id===b.dataset.shd);if(!d)return;
+    try{const im=await loadIm(src(d.img));if(!im)throw new Error('ફોટો ખૂલ્યો નહીં');const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);await saveImg(cv,`design-${cur.no||'order'}.jpg`,MSG.design(custOf(cur),cur))}catch(e){toast(e.message)}});
   app.querySelectorAll('[data-rmd]').forEach(b=>b.onclick=async()=>{if(!await ask('આ ડિઝાઇન ઇમેજ કાઢવી છે?'))return;cur.designs=cur.designs.filter(f=>f.id!==b.dataset.rmd);await flushOrder();rerender(order)});
   $('#dup').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#studio').classList.add('busy');toast('ઇમેજ અપલોડ થાય છે…');
-    try{const img=await storePhoto(f);const [gid,lid]=view.ail.split(':');const g=findG(gid);const i=g?.lines.findIndex(x=>x.id===lid);
+    try{const [gid,lid]=view.ail.split(':');const g=findG(gid);const i=g?.lines.findIndex(x=>x.id===lid);const l=g?.lines[i];
+      let img;try{const fb=await frameDesign(f,cur,g,l);img=await storePhoto(new File([fb],'design.jpg',{type:'image/jpeg'}),true)}catch(e2){console.warn(e2);img=await storePhoto(f)}
       cur.designs=cur.designs||[];cur.designs.unshift({id:uid(),img,date:today(),prompt:$('#pr').value,label:g?g.name+(g.lines.length>1?' જોડ '+(i+1):''):'',created:Date.now()});await flushOrder();rerender(order);toast('ડિઝાઇન સેવ થઈ');$('#studio').scrollIntoView({block:'start'})}catch(err){toast('અપલોડ ન થયું: '+err.message);$('#studio').classList.remove('busy')}};
-  $('#sdl')&&($('#sdl').onclick=()=>{const [gid,lid]=(view.ail||'').split(':');const g=findG(gid);const l=g?.lines.find(x=>x.id===lid);if(!g||!l)return;if(!g.parts.some(p=>(l.photos?.[p]||[]).length)){toast('આ જોડમાં કાપડનો ફોટો નથી');return}downloadPhotos(cur,g,l)});
+  $('#sdl')&&($('#sdl').onclick=()=>{const [gid,lid]=(view.ail||'').split(':');const g=findG(gid);const l=g?.lines.find(x=>x.id===lid);if(!g||!l)return;downloadPhotos(cur,g,l)});
   $('#cp').onclick=async()=>{const t=$('#pr').value;try{await navigator.clipboard.writeText(t);toast('Prompt copy થયો')}catch{const p=$('#pr');p.removeAttribute('readonly');p.focus();p.select();p.setAttribute('readonly','');toast('ટેક્સ્ટ સિલેક્ટ થયું — Copy દબાવો')}};
 }
 function updatePrompt(){
@@ -1573,16 +1577,16 @@ function updatePrompt(){
   const who={m:"men's",f:"women's",b:"boy's",g:"girl's"}[wh],model={m:'a neutral adult male model',f:'a neutral adult female model',b:'a young boy model of a matching age',g:'a young girl model of a matching age'}[wh];
   const vals=(g.same||g.lines.length===1)?g.meas:(l.meas||{});
   const en=p=>G(p)?.en||gName(p);
-  const pn=g.parts.reduce((n,p)=>n+(l.photos?.[p]||[]).length,0);
+  const face=useFace(cur,c);const pn=g.parts.reduce((n,p)=>n+(l.photos?.[p]||[]).length,0)+(face?1:0);
   const fab=g.parts.map(p=>{const arr=l.photos?.[p]||[];const lab=en(p).toUpperCase();const nt=arr.map(x=>x.note).filter(Boolean).join(', ');
-    return arr.length?`- Photo${arr.length>1?'s':''} labelled "${lab}": fabric for the ${en(p)}${nt?' ('+nt+')':''}. Use this exact fabric for the ${en(p)} only.`:`- No photo for the ${en(p)} fabric — use a plain neutral fabric that suits the outfit.`}).join('\n');
+    return arr.length?`- Photo${arr.length>1?'s':''} labelled "${lab}": fabric for the ${en(p)}${nt?' ('+nt+')':''}. Use this exact fabric for the ${en(p)} only.`:`- No photo for the ${en(p)} fabric — use a plain neutral fabric that suits the outfit.`}).join('\n')+(face?'\n- Photo labelled "CUSTOMER": the customer (see PRESENTATION below) — not a fabric.':'');
   const des=g.parts.filter(p=>PREF[p]&&g.pref?.[p]).map(p=>`${en(p).toUpperCase()} DESIGN:\n`+Object.entries(PREF[p]).map(([k,[lab]])=>`- ${lab}: ${g.pref[p][k]}`).join('\n')).join('\n\n');
   const ms=g.parts.map(p=>{const f=(g.fields[p]||[]).filter(f=>String(vals?.[p]?.[f.id]??'').trim());return `${en(p)}:\n`+(f.map(f=>`- ${f.name.replace(/\s*\([^)]*\)/,'')}: ${vals[p][f.id]} ${f.unit==='cm'?'cm':'inches'}`).join('\n')||'- (not recorded)')}).join('\n');
   const v=cur.views||{};const views=[v.front&&'front view',v.back&&'back view',v.side&&'side view'].filter(Boolean);
   const extra=[l.note,cur.extra].filter(x=>String(x||'').trim()).join('\n');
   const t=`Create a realistic, high-quality image of a ${who} ${g.parts.map(en).join(' and ')} outfit for a tailoring order.
 
-FABRIC (most important) — I am attaching ${pn||'no'} fabric photo${pn===1?'':'s'}.${pn?` Each photo has a dark label strip at the top with the garment name (in brackets, in English) and the tag #${l.tag||''}. Match every fabric to the garment written on its label — the order of the photos does not matter. The label strip is only for identification: it is not part of the fabric and must not appear in the image.`:''}
+FABRIC (most important) — I am attaching ${pn||'no'} fabric photo${pn===1?'':'s'}.${pn?` Each photo has a dark label strip at the top with the garment name (in brackets, in English) and the tag #${l.tag||''}. Match every fabric to the garment written on its label — the order of the photos does not matter. The top label strip and the bottom shop strip are only for identification: they are not part of the fabric and must not appear in the image.`:''}
 ${fab}
 - Preserve the original fabric colours, patterns, checks/stripes scale, weave and texture as closely as possible. Do not change, recolour or invent a different fabric.
 ${des?'\n'+des+'\n':''}${extra?`\nEXTRA DETAILS:\n${extra}\n`:''}
@@ -1590,7 +1594,7 @@ CUSTOMER MEASUREMENTS (follow these proportions; do not invent or change any mea
 ${ms}
 
 PRESENTATION:
-- Show the complete outfit worn together by ${model} whose proportions match the measurements above.
+${face?`- Use the person in the photo labelled "CUSTOMER" as the model: keep the same face, skin tone, hairstyle and body shape so the customer can see themselves; only light, natural retouching (neat hair, even lighting). Do not change their identity. Body proportions should match the measurements above.`:`- Show the complete outfit worn together by ${model} whose proportions match the measurements above.`}
 - Professional fashion studio presentation: plain light-grey seamless background, soft even lighting, full body from head to shoes, sharp focus on fabric and stitching.
 - Views: ${views.length?views.join(', ')+(views.length>1?' — show them side by side in one image':''):'front view'}.
 - Photorealistic, no text, no logos, no watermarks.
@@ -1605,32 +1609,68 @@ PRESENTATION:
 function sheet(html,bind){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(sh);
   const close=()=>sh.remove();sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-x]'))close()});bind?.(sh,close);return {sh,close}}
 let dls=null;window.__rt?.use?.('downloads').then(d=>dls=d).catch(()=>{});
+// ChatGPT design + the shop's frame (drawn by the app, so names and numbers are always correct)
+async function frameDesign(file,o,g,l){
+  const im=await loadImg(file);await fontsReady();const W=Math.min(1600,Math.max(1080,im.width)),s=W/im.width,h=Math.round(im.height*s);
+  const info=110,H=h+info+BRAND_H*1.2;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,h);cornerMark(x,W,h,24);
+  const c=custOf(o);x.fillStyle='#111827';x.font=`700 40px ${FONT}`;x.textAlign='left';x.fillText(fitText(x,(g?g.name:'')+(c.name?'  •  '+c.name:''),W*.62),40,h+68);
+  x.textAlign='right';x.fillStyle='#4b5563';x.font=`700 32px ui-monospace,Menlo,monospace`;x.fillText(l?.tag?'#'+l.tag:(o.no?'#'+o.no:''),W-40,h+68);x.textAlign='left';
+  brandStrip(x,W,H-BRAND_H*1.2,BRAND_H*1.2);
+  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+}
 // fabric photos with a label strip: part, customer, order and pair tag stay on the picture
 async function labelPhoto(ph,part,c,o,l){
   const im=await loadIm(src(ph.img));if(!im)return null;const s=Math.max(Math.min(1,1600/Math.max(im.width,im.height)),Math.min(1080/im.width,1600/im.height));const w=Math.round(im.width*s),h=Math.round(im.height*s);
-  const band=Math.max(110,Math.round(w*.14));const cv=document.createElement('canvas');cv.width=Math.max(w,720);cv.height=h+band;const x=cv.getContext('2d');
+  const band=Math.max(110,Math.round(w*.14));const bs=Math.round(band*1.05);const cv=document.createElement('canvas');cv.width=Math.max(w,720);cv.height=h+band+bs;const x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,(cv.width-w)/2,band,w,h);
   x.fillStyle='#111827';x.fillRect(0,0,cv.width,band);x.fillStyle='#f5b400';x.fillRect(0,band-8,cv.width,8);
   const f1=Math.round(band*.34),f2=Math.round(band*.22);await fontsReady();
-  const en=part==='x'?'':(G(part)?.en||'');const pn=part==='x'?'ફોટો':gName(part);
+  const en=part==='face'?'customer':part==='x'?'':(G(part)?.en||'');const pn=part==='face'?'ગ્રાહક':part==='x'?'ફોટો':gName(part);
   x.fillStyle='#fff';x.font=`800 ${f1}px ${FONT}`;x.textAlign='left';x.fillText(fitText(x,`${pn}${en?' ('+en.toUpperCase()+')':''}`,cv.width*.62),24,band*.46);
   x.fillStyle='#f5b400';x.font=`700 ${f1}px ui-monospace,Menlo,monospace`;x.textAlign='right';x.fillText(l.tag?'#'+l.tag:'જોડ '+((g=>g?g.lines.indexOf(l)+1:'')(o.items.find(z=>z.lines.includes(l)))),cv.width-24,band*.46);
   x.fillStyle='#d1d5db';x.font=`500 ${f2}px ${FONT}`;x.textAlign='left';x.fillText(fitText(x,`${c.name||''}${o.no?'  •  ઓર્ડર #'+o.no:''}  •  ${fmtD(o.date)}${ph.note?'  •  '+ph.note:''}`,cv.width-48),24,band*.8);
+  brandStrip(x,cv.width,cv.height-bs,bs);
   return cv;
 }
-async function downloadPhotos(o,g,l){
+const useFace=(o,c)=>!!(c?.face&&o?.useFace!==false);
+// pick what to download: fabric photos (always) + customer's own photo (optional, with consent)
+function downloadPhotos(o,g,l){
+  const c=custOf(o);const parts=g.type==='a'?['x']:g.parts;const fab=parts.flatMap(p=>(l.photos?.[p]||[]));
+  const {sh,close}=sheet(`<div class="sh"><h2>ChatGPT માટે ફોટા</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
+   <div class="psec" style="margin-top:0">1. કાપડના ફોટા (${fab.length})</div>
+   <div class="thumbs">${fab.map(ph=>`<span class="th"><img src="${esc(src(ph.img))}" alt="કાપડ"></span>`).join('')||'<span class="mut">કાપડનો ફોટો નથી</span>'}</div>
+   <div class="psec">2. ગ્રાહકનો ફોટો (મરજિયાત)</div><div id="facebox"></div>
+   <p class="mut" style="margin:8px 0 0">દરેક ફોટા પર ઉપર કપડાનું નામ અને ટેગ, નીચે તમારી દુકાનની પટ્ટી આવશે.</p>
+   <div class="sacts" style="margin-top:16px"><button type="button" class="btn pri big full" id="dl_go"></button><button type="button" class="btn ghost full" data-x>બંધ કરો</button></div>`);
+  const draw=()=>{const fb=sh.querySelector('#facebox');
+    if(c.face){fb.innerHTML=`<div class="facer"><img src="${esc(src(c.face.img))}" alt="ગ્રાહક"><div><label class="tick sm"><input type="checkbox" id="f_use" ${o.useFace!==false?'checked':''}><span>આ ફોટો પણ સાથે આપો</span></label><small class="mut">પાડ્યો: ${esc(fmtD(c.face.date))}</small><label class="link" style="display:inline-flex;align-items:center;min-height:36px;padding:0;cursor:pointer">${ico('camera','in')}ફરી પાડો<input type="file" accept="image/*" capture="user" id="f_cam" hidden></label></div></div>`}
+    else fb.innerHTML=`<p class="mut" style="margin:0 0 8px">ગ્રાહકનો ફોટો આપશો તો ChatGPT એ જ ચહેરા અને વાળ સાથે કપડાં બતાવશે.</p>
+     <label class="tick"><input type="checkbox" id="f_ok"><span>ગ્રાહકે ફોટો લેવાની હા પાડી છે<small>ફોટો આ ગ્રાહકની પ્રોફાઇલમાં સચવાશે</small></span></label>
+     <label class="btn sec full" id="f_lab" aria-disabled="true" style="opacity:.5;pointer-events:none">${ico('camera')}ગ્રાહકનો ફોટો પાડો<input type="file" accept="image/*" capture="user" id="f_cam" hidden></label>`;
+    const n=fab.length+(useFace(o,c)?1:0);const go=sh.querySelector('#dl_go');go.innerHTML=`${ico('down')}${n} ફોટા ડાઉનલોડ કરો`;go.disabled=!n;
+    sh.querySelector('#f_ok')?.addEventListener('change',e=>{const lb=sh.querySelector('#f_lab');lb.style.opacity=e.target.checked?1:.5;lb.style.pointerEvents=e.target.checked?'auto':'none'});
+    sh.querySelector('#f_use')?.addEventListener('change',async e=>{o.useFace=e.target.checked;draw();try{await saveOrderObj(o);if(cur&&cur.id===o.id){cur.useFace=o.useFace;updatePrompt()}}catch{}});
+    sh.querySelector('#f_cam')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;toast('ફોટો સચવાય છે…');
+      try{const img=await storePhoto(f);c.face={img,date:today(),ok:true};o.useFace=true;await db.doc(base+'/lists/customers/'+c.id).update({face:c.face});await saveOrderObj(o);if(cur&&cur.id===o.id){cur.useFace=true;updatePrompt()}toast('ગ્રાહકનો ફોટો સચવાયો');draw()}catch(err){toast('ફોટો સેવ ન થયો: '+err.message)}});
+  };
+  draw();
+  sh.querySelector('#dl_go').onclick=()=>{close();doDownload(o,g,l)};
+}
+async function doDownload(o,g,l){
   const c=custOf(o);const parts=g.type==='a'?['x']:g.parts;const all=parts.flatMap(p=>(l.photos?.[p]||[]).map((ph,i)=>({ph,p,i})));
+  if(useFace(o,c))all.push({ph:{img:c.face.img},p:'face',i:0});
   if(!all.length)return;if(!dls){toast('અહીં ડાઉનલોડ નથી થઈ શકતું — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return}
   toast('ફોટા તૈયાર થાય છે…');const files=[];
   for(const a of all){const cv=await labelPhoto(a.ph,a.p,c,o,l);if(!cv)continue;const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
-    const nm=`${(l.tag||o.no||'order').replace(/[^\w-]+/g,'-')}-${a.p==='x'?'photo':(G(a.p)?.en||a.p).toLowerCase().replace(/[^a-z0-9]+/g,'-')}${all.filter(z=>z.p===a.p).length>1?'-'+(a.i+1):''}.jpg`;files.push({filename:nm,data:blob})}
+    const nm=`${(l.tag||o.no||'order').replace(/[^\w-]+/g,'-')}-${a.p==='x'?'photo':a.p==='face'?'customer':(G(a.p)?.en||a.p).toLowerCase().replace(/[^a-z0-9]+/g,'-')}${all.filter(z=>z.p===a.p).length>1?'-'+(a.i+1):''}.jpg`;files.push({filename:nm,data:blob})}
   if(!files.length){toast('ફોટો ખૂલી ન શક્યો');return}
   try{if(dls.download){await dls.download(files);toast(files.length+' ફોટા ગેલેરીમાં (Download) સેવ થયા')}else{for(const f of files)await dls.save(f);toast(files.length+' ફોટા ડાઉનલોડ થયા')}}
   catch(e){if(e?.code==='declined')return;toast(e?.code==='host_unavailable'?'આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો':'ડાઉનલોડ ન થયું: '+(e.message||''))}
 }
 async function saveImg(canvas,name,text){
   if(!dls){toast('અહીં ફોટો સેવ નથી થઈ શકતો — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return false}
-  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  const blob=await new Promise(r=>canvas.toBlob(r,/\.jpe?g$/i.test(name)?'image/jpeg':'image/png',.92));
   try{await dls.save(dls.withText&&text?{filename:name,data:blob,text}:{filename:name,data:blob});toast('ફોટો તૈયાર — WhatsApp માં જોડો');return true}
   catch(e){if(e?.code==='declined')return false;if(e?.code==='host_unavailable'){toast('આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો');return false}toast('સેવ ન થયું');return false}
 }
@@ -1651,10 +1691,19 @@ function cardHead(x,W,title){
   if(title){x.fillStyle='#16a34a';x.beginPath();x.arc(84,282,30,0,7);x.fill();tick(x,84,282,30,'#fff');
     x.fillStyle='#111827';x.font=`800 46px ${FONT}`;x.fillText(title,132,298)}
 }
+// bottom brand strip: logo, shop, contact (phone, instagram) — drawn by the app, so text is always exact
+function brandStrip(x,W,y,h){
+  x.fillStyle='#111827';x.fillRect(0,y,W,h);x.fillStyle='#f5b400';x.fillRect(0,y,W,Math.max(6,h*.06));x.fillStyle='#111827';for(let i=0;i<W;i+=12)x.fillRect(i,y,2,i%60===0?h*.06:h*.035);
+  const lg=h*.52,lx=h*.32,ly=y+(h-lg)/2+h*.03;x.fillStyle='#f5b400';rrect(x,lx,ly,lg,lg,lg*.22);x.fill();scissors(x,lx+lg/2,ly+lg/2,lg*.62,'#111827');
+  const tx=lx+lg+h*.24;x.textAlign='left';x.fillStyle='#fff';x.font=`800 ${Math.round(h*.25)}px ${FONT}`;x.fillText(fitText(x,shop().toUpperCase(),W-tx-24),tx,y+h*.47);
+  const cl=contactLine()||settings.tagline||'';if(cl){x.fillStyle='#f5b400';x.font=`600 ${Math.round(h*.19)}px ${FONT}`;x.fillText(fitText(x,cl,W-tx-24),tx,y+h*.78)}
+}
+function cornerMark(x,W,H,pad){if(settings.wm===false)return;const s=Math.round(Math.min(W,H)*.075);x.save();x.globalAlpha=.55;x.fillStyle='#111827';rrect(x,W-s-pad,H-s-pad,s,s,s*.22);x.fill();scissors(x,W-s/2-pad,H-s/2-pad,s*.6,'#f5b400');x.restore()}
+const BRAND_H=150;
 async function orderCard(o){
   await fontsReady();const c=custOf(o),W=1080,L=linesOf(o);
   const thumbs=await Promise.all(L.map(async ({g,l})=>{const ps=(g.type==='a'?['x']:g.parts).map(p=>(l.photos?.[p]||[])[0]).filter(Boolean);return Promise.all(ps.slice(0,2).map(ph=>loadIm(src(ph.img))))}));
-  const rowH=170,H=640+L.length*rowH+260;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const rowH=170,H=640+L.length*rowH+260+BRAND_H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'ઓર્ડર મળ્યો');
   let y=372;x.fillStyle='#111827';x.font=`700 44px ${FONT}`;x.fillText(fitText(x,c.name||'',W-96),48,y);
   x.fillStyle='#4b5563';x.font=`500 30px ${FONT}`;y+=50;x.fillText(`ઓર્ડર #${o.no||''}  •  તારીખ ${fmtD(o.date)}`,48,y);
@@ -1671,13 +1720,13 @@ async function orderCard(o){
   y+=L.length*rowH+20;
   const tot=[['કુલ',rs(otot(o)),'#111827'],['જમા',rs(paidOf(o)),'#15803d'],['બાકી',rs(bal(o)),'#c62828']];
   tot.forEach(([a,b,col],k)=>{const X=48+k*((W-96)/3);x.fillStyle='#f6f7f9';rrect(x,X+6,y,(W-96)/3-12,130,22);x.fill();x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.textAlign='center';x.fillText(a,X+(W-96)/6,y+48);x.fillStyle=col;x.font=`800 44px ${FONT}`;x.fillText(b,X+(W-96)/6,y+104);x.textAlign='left'});
-  y+=180;x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.textAlign='center';x.fillText(`આભાર!  ${settings.phone?'ફોન: '+settings.phone:''}`,W/2,y);x.textAlign='left';
-  return cv;
+  y+=180;x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.textAlign='center';x.fillText('આભાર!',W/2,y);x.textAlign='left';
+  brandStrip(x,W,H-BRAND_H,BRAND_H);return cv;
 }
-const orderText=(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} માં તમારો ઓર્ડર મળી ગયો છે ✅\nઓર્ડર નં: #${o.no||''}\n${linesOf(o).map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''} — ${rs(l.price)}`).join('\n')}\nડિલિવરી: ${fmtD(odue(o))||'—'}\nકુલ: ${rs(otot(o))} | એડવાન્સ: ${rs(o.paid)} | બાકી: ${rs(bal(o))}\nઆભાર 🙏`;
+const orderText=(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} માં તમારો ઓર્ડર મળી ગયો છે ✅\nઓર્ડર નં: #${o.no||''}\n${linesOf(o).map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''} — ${rs(l.price)}`).join('\n')}\nડિલિવરી: ${fmtD(odue(o))||'—'}\nકુલ: ${rs(otot(o))} | જમા: ${rs(paidOf(o))} | બાકી: ${rs(bal(o))}\nઆભાર${settings?.phone?'\nફોન: '+settings.phone:''}${instaTxt()}`;
 // hand-over: thank-you card for the pairs given today
 async function thankCard(c,items,os){
-  await fontsReady();const W=1080,rowH=96,H=760+items.length*rowH+260;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  await fontsReady();const W=1080,rowH=96,H=760+items.length*rowH+200+BRAND_H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'');
   x.fillStyle='#16a34a';x.beginPath();x.arc(W/2,330,64,0,7);x.fill();tick(x,W/2,330,64,'#fff');
   x.textAlign='center';x.fillStyle='#111827';x.font=`800 64px ${FONT}`;x.fillText('આભાર!',W/2,470);
@@ -1692,11 +1741,10 @@ async function thankCard(c,items,os){
   const bill=os.reduce((a,o)=>a+otot(o),0),paid=os.reduce((a,o)=>a+paidOf(o),0),due=os.reduce((a,o)=>a+bal(o),0);
   [['કુલ',rs(bill),'#111827'],['જમા',rs(paid),'#15803d'],[due?'બાકી':'પૂરું ચૂકવેલ',due?rs(due):'✓','#'+(due?'c62828':'15803d')]].forEach(([a,b,col],k)=>{const X=48+k*((W-96)/3);x.fillStyle='#f6f7f9';rrect(x,X+6,y,(W-96)/3-12,130,22);x.fill();x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.textAlign='center';x.fillText(a,X+(W-96)/6,y+48);x.fillStyle=col;x.font=`800 44px ${FONT}`;x.fillText(b,X+(W-96)/6,y+104);x.textAlign='left'});
   y+=190;x.textAlign='center';x.fillStyle='#111827';x.font=`700 34px ${FONT}`;x.fillText('ફરી પધારજો',W/2,y);
-  if(settings.phone){x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.fillText('ફોન: '+settings.phone,W/2,y+46)}
-  x.textAlign='left';return cv;
+  x.textAlign='left';brandStrip(x,W,H-BRAND_H,BRAND_H);return cv;
 }
 const thankText=(c,items,os)=>{const bill=os.reduce((a,o)=>a+otot(o),0),paid=os.reduce((a,o)=>a+paidOf(o),0),due=os.reduce((a,o)=>a+bal(o),0);
-  return `નમસ્તે ${c.name||''},\n${shop()} તરફથી આભાર!\nઆજે ${fmtD(today())} ના રોજ નીચેનાં કપડાં આપી દીધાં:\n${items.map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''}`).join('\n')}\n\nઓર્ડર: ${os.map(o=>'#'+(o.no||'')).join(', ')}\nકુલ: ${rs(bill)} | જમા: ${rs(paid)}${due?` | *બાકી: ${rs(due)}*`:' | પૂરું ચૂકવેલ'}\n\nફરી પધારજો.${settings?.phone?'\nફોન: '+settings.phone:''}`};
+  return `નમસ્તે ${c.name||''},\n${shop()} તરફથી આભાર!\nઆજે ${fmtD(today())} ના રોજ નીચેનાં કપડાં આપી દીધાં:\n${items.map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''}`).join('\n')}\n\nઓર્ડર: ${os.map(o=>'#'+(o.no||'')).join(', ')}\nકુલ: ${rs(bill)} | જમા: ${rs(paid)}${due?` | *બાકી: ${rs(due)}*`:' | પૂરું ચૂકવેલ'}\n\nફરી પધારજો.${settings?.phone?'\nફોન: '+settings.phone:''}${instaTxt()}`};
 async function thankSheet(c,keys){
   const os=orders.filter(o=>linesOf(o).some(x=>keys.has(o.id+':'+x.l.id)));const items=os.flatMap(o=>linesOf(o).filter(x=>keys.has(o.id+':'+x.l.id)));if(!items.length)return;
   const txt=thankText(c,items,os);
@@ -1725,6 +1773,10 @@ async function shareOrder(o,fresh){
 }
 // ---------- payment QR card ----------
 const karOn=()=>settings?.karOn!==false;
+const cleanInsta=v=>String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?#].*$/,'').replace(/^@/,'').trim();
+const insta=()=>cleanInsta(settings?.insta);
+const instaTxt=()=>insta()?`\nInstagram: @${insta()}\nhttps://instagram.com/${insta()}`:'';
+const contactLine=()=>[settings?.phone?'ફોન '+settings.phone:'',insta()?'@'+insta():''].filter(Boolean).join('   •   ');
 const remCfg=()=>({on:true,every:7,...(settings.rem||{})});
 const addD=(d,n)=>{const x=new Date((d||today())+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
 function custDueAmt(cid){return orders.filter(o=>o.customerId===cid).reduce((s,o)=>s+bal(o),0)}
@@ -1742,7 +1794,7 @@ async function ensureUpi(){if(payCfg().upi)return true;
 const payCfg=()=>({upi:'',payee:'',bank:'',acc:'',ifsc:'',...(settings.bank||{})});
 const upiUrl=(amt,note)=>{const b=payCfg();return `upi://pay?pa=${encodeURIComponent(b.upi).replace(/%40/g,'@')}&pn=${encodeURIComponent(b.payee||shop())}&am=${num(amt).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note||shop())}`};
 async function payCard(c,amt,note){
-  await fontsReady();const m=paySummary(c);const hs=m.h.slice(0,4);const W=1080,H=1560+250+hs.length*52;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const b=payCfg();
+  await fontsReady();const m=paySummary(c);const hs=m.h.slice(0,4);const W=1080,H=1560+250+hs.length*52+BRAND_H;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const b=payCfg();
   x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'');
   x.font=`700 28px ${FONT}`;const pn=fitText(x,b.payee||shop(),700),pw=x.measureText(pn).width+100;x.fillStyle='#16a34a';rrect(x,W/2-pw/2,250,pw,56,28);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(W/2-pw/2+32,278,16,0,7);x.fill();tick(x,W/2-pw/2+32,278,16,'#16a34a');x.textAlign='center';x.fillText(pn,W/2+18,288);
   x.fillStyle='#4b5563';x.font=`500 34px ${FONT}`;x.fillText('સ્કેન કરીને ચૂકવો',W/2,372);
@@ -1761,10 +1813,10 @@ async function payCard(c,amt,note){
   const col=[['કુલ બિલ',rs(m.bill),'#111827'],[`જમા${m.h.length?' ('+m.h.length+' વખત)':''}`,rs(m.paid),'#15803d'],['બાકી',rs(m.due),'#c62828']];
   col.forEach((k,i)=>{const cx=bx+40+i*(bw-80)/3;x.fillStyle='#4b5563';x.font=`500 26px ${FONT}`;x.fillText(fitText(x,k[0],(bw-80)/3-12),cx,y+112);x.fillStyle=k[2];x.font=`800 40px ${FONT}`;x.fillText(k[1],cx,y+162)});
   hs.forEach((p,i)=>{const yy=y+236+i*52;x.fillStyle='#4b5563';x.font=`500 26px ${FONT}`;x.fillText(fmtD(p.date),bx+40,yy);x.textAlign='right';x.fillStyle='#15803d';x.font=`700 28px ${FONT}`;x.fillText('+'+rs(p.amt),bx+bw-40,yy);x.textAlign='left'});
-  x.textAlign='left';return cv;
+  x.textAlign='left';brandStrip(x,W,H-BRAND_H,BRAND_H);return cv;
 }
 function paySummary(c){const m=custMoney(c.id);const h=payHistory(c.id).filter(p=>p.os.length);return {...m,h}}
-const payText=(c,amt,note)=>{const b=payCfg();const m=paySummary(c);return `નમસ્તે ${c.name||''},\n${shop()} — તમારો હિસાબ${note?' ('+note+')':''}:\n\nકુલ બિલ: ${rs(m.bill)}\nઅત્યાર સુધી જમા: ${rs(m.paid)}${m.h.length?` (${m.h.length} વખત)`:''}${m.h.slice(0,5).map(p=>`\n  • ${fmtD(p.date)} — ${rs(p.amt)}`).join('')}\n*બાકી: ${rs(m.due)}*${num(amt)&&num(amt)!==m.due?`\nઆ વખતે ચૂકવવાના: ${rs(amt)}`:''}\n\nઅનુકૂળતાએ ચૂકવશો.\n\nUPI: ${b.upi}${b.payee?'\nનામ: '+b.payee:''}${b.acc?`\nબેંક: ${b.bank||''}\nA/c: ${b.acc}${b.ifsc?'\nIFSC: '+b.ifsc:''}`:''}${settings.phone?'\n📞 '+settings.phone:''}`};
+const payText=(c,amt,note)=>{const b=payCfg();const m=paySummary(c);return `નમસ્તે ${c.name||''},\n${shop()} — તમારો હિસાબ${note?' ('+note+')':''}:\n\nકુલ બિલ: ${rs(m.bill)}\nઅત્યાર સુધી જમા: ${rs(m.paid)}${m.h.length?` (${m.h.length} વખત)`:''}${m.h.slice(0,5).map(p=>`\n  • ${fmtD(p.date)} — ${rs(p.amt)}`).join('')}\n*બાકી: ${rs(m.due)}*${num(amt)&&num(amt)!==m.due?`\nઆ વખતે ચૂકવવાના: ${rs(amt)}`:''}\n\nઅનુકૂળતાએ ચૂકવશો.\n\nUPI: ${b.upi}${b.payee?'\nનામ: '+b.payee:''}${b.acc?`\nબેંક: ${b.bank||''}\nA/c: ${b.acc}${b.ifsc?'\nIFSC: '+b.ifsc:''}`:''}${settings.phone?'\nફોન: '+settings.phone:''}${instaTxt()}`};
 async function paySheet(c,amt,note){
   if(!await ensureUpi())return;
   let a=num(amt);
@@ -1981,7 +2033,7 @@ function karigarView(){
 let draft=null,cdraft=null;
 function settingsView(){
   if(!draft)dirty=false;
-  draft=draft||{shopName:settings.shopName,phone:settings.phone||'',tagline:settings.tagline||''};
+  draft=draft||{shopName:settings.shopName,phone:settings.phone||'',tagline:settings.tagline||'',insta:settings.insta||''};
   const ct=view.ct||'c',cgf=view.cgf||'all';
   const list=ct==='c'?settings.combos:ct==='g'?settings.garments:settings.alts;
   const fl=ct==='a'?list:list.filter(x=>cgf==='all'||x.g===cgf);
@@ -1989,7 +2041,9 @@ function settingsView(){
   <div class="card" id="shopc"><h2>દુકાનની વિગત</h2>
    <div class="g2"><label class="f">દુકાનનું નામ<input id="s_name" value="${esc(draft.shopName)}"></label>
    <label class="f">દુકાનનો ફોન<input id="s_phone" inputmode="tel" value="${esc(draft.phone)}"></label>
-   <label class="f">ટેગલાઇન (નામ નીચે દેખાશે)<input id="s_tag" value="${esc(draft.tagline)}" placeholder="Perfect fit, every time"></label></div>
+   <label class="f">ટેગલાઇન (નામ નીચે દેખાશે)<input id="s_tag" value="${esc(draft.tagline)}" placeholder="Perfect fit, every time"></label>
+   <label class="f">Instagram ID<input id="s_insta" value="${esc(draft.insta)}" placeholder="જેમ કે dasaram_tailor" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
+   <label class="tick" style="margin-top:0"><input type="checkbox" id="s_wm" ${settings.wm===false?'':'checked'}><span>ફોટા પર ખૂણામાં નાનો લોગો<small>ડિઝાઇન ઢંકાય નહીં તેવો આછો લોગો. ફોટો શેર થાય તો પણ તમારું નામ સાથે જાય.</small></span></label>
    <button class="btn pri full" id="ss" type="button">${ico('check')}દુકાનની વિગત સેવ કરો</button>
    <p class="mut" style="margin:10px 0 0">બધો ડેટા ફક્ત આ ફોનમાં જ સચવાય છે, કોઈ સર્વર પર જતો નથી.</p></div>
   <div class="card" id="bkc"><h2>${ico('down','hi')}બેકઅપ (ખૂબ જરૂરી)</h2>
@@ -2028,7 +2082,7 @@ function settingsView(){
    <div class="list" style="padding:0">${fl.map(x=>`<div class="rw"><button class="it" type="button" data-ci="${esc(x.id)}"><span><span><b>${esc(x.name)}</b>${x.g?` <span class="gt">${GEN[x.g]}</span>`:''}<br><span class="mut">${ct==='c'?x.parts.map(gName).map(esc).join(' + '):ct==='g'?x.fields.length+' માપ • '+x.fields.filter(f=>f.req).length+' ફરજિયાત':'પરચુરણ'} • મજૂરી ${rs(x.labour)}</span></span></span><em class="pr">${rs(x.price)}</em></button></div>`).join('')||'<div class="empty">કંઈ નથી</div>'}</div>
    <p class="mut" style="margin:10px 0 0">ભાવ અને મજૂરી ઉદાહરણ તરીકે મૂક્યાં છે — તમારા ભાવ પ્રમાણે બદલો. ઓર્ડરમાં આ ભાવ આપમેળે આવશે.</p></div>`;
   $('#shopc').addEventListener('input',()=>{dirty=true;saver=saveShop});
-  const saveShop=async()=>{const ns={...settings,shopName:$('#s_name').value.trim()||'Tailor',phone:$('#s_phone').value.trim(),tagline:$('#s_tag').value.trim()};
+  const saveShop=async()=>{const ns={...settings,shopName:$('#s_name').value.trim()||'Tailor',phone:$('#s_phone').value.trim(),tagline:$('#s_tag').value.trim(),insta:cleanInsta($('#s_insta').value),wm:$('#s_wm').checked};
     try{await saveSettings(ns);draft=null;dirty=false;saver=null;paintHead();toast('દુકાનની વિગત સેવ થઈ');return true}catch(e){toast('સેવ ન થયું: '+e.message);return false}};
   $('#ss').onclick=async()=>{if(await saveShop())rerender(settingsView)};
   const tdemo=()=>{const cfg=tagCfg();const d=today().split('-');const pre=String(cfg.prefix||'').trim()+(cfg.ini?'RP':'');$('#t_demo').textContent=(cfg.mode==='run'?pre+num(cfg.start):pre+d[2]+d[1]+d[0].slice(2)+'-01')+'/1'};tdemo();
@@ -2046,7 +2100,7 @@ function settingsView(){
   $('#bankc').addEventListener('input',()=>{settings={...settings,bank:{upi:$('#b_upi').value.trim(),payee:$('#b_payee').value.trim(),bank:$('#b_bank').value.trim(),acc:$('#b_acc').value.trim(),ifsc:$('#b_ifsc').value.trim().toUpperCase()}};autosave(()=>saveSettings(settings))});
   $('#b_test').onclick=async()=>{await flushPend();paySheet({name:'નમૂનો',phone:''},100,'ટેસ્ટ')};
   if(view.sb==='bank'){view.sb='';$('#bankc').scrollIntoView({block:'start'});$('#b_upi').focus()}
-  const keep=()=>{draft={shopName:$('#s_name').value,phone:$('#s_phone').value,tagline:$('#s_tag').value}};
+  const keep=()=>{draft={shopName:$('#s_name').value,phone:$('#s_phone').value,tagline:$('#s_tag').value,insta:$('#s_insta').value}};
   app.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{keep();view.ct=b.dataset.ct;rerender(settingsView)});
   app.querySelectorAll('[data-cgf]').forEach(b=>b.onclick=()=>{keep();view.cgf=b.dataset.cgf;rerender(settingsView)});
   app.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>go('citem',{ck:ct,ci:b.dataset.ci}));
