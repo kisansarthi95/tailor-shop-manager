@@ -139,6 +139,8 @@ button{cursor:pointer}
 .sacts .btn.ghost,.sheet .btn.ghost{background:var(--n50);border-color:var(--n100);color:var(--n600)}
 .dlph{width:64px;height:64px;border-radius:var(--r);border:1.5px solid color-mix(in srgb,var(--act) 30%,transparent);background:var(--act-t);color:var(--act);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;padding:0}.dlph svg{width:20px;height:20px}
 .facer{display:flex;gap:12px;align-items:center}.facer img{width:72px;height:72px;border-radius:var(--r);object-fit:cover;flex:none;border:1px solid var(--n100)}.facer>div{display:grid;gap:2px}
+.kinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.kinfo span{background:var(--n50);border-radius:var(--r);padding:8px;font-size:12px;color:var(--n600);text-align:center}.kinfo b{display:block;font-size:15px;color:var(--n900)}
+.mcbtn{margin-top:12px;width:100%}
 </style>
 </head>
 <body>
@@ -775,7 +777,7 @@ function render(){
   if(!settings?.garments)return;
   ({dash,home,orders:ordersView,customer,order,settings:settingsView,custEdit,karigars:karigarsView,karigar:karigarView,citem:citemView,wiz:wizView,dues:duesView}[view.v]||dash)();
   const kar=view.v==='karigars'&&view.kt==='kar'&&karOn();
-  if(['dash','home','orders','karigars'].includes(view.v)){app.insertAdjacentHTML('beforeend',`<button type="button" class="fab" id="fab">${ico('plus')}${kar?'નવો કારીગર':'નવો ઓર્ડર'}</button>`);$('#fab').onclick=kar?()=>{$('#kform').hidden=false;$('#kform').scrollIntoView({block:'center'});$('#k_name').focus()}:()=>startWizard()}
+  if(['dash','home','orders','karigars'].includes(view.v)){app.insertAdjacentHTML('beforeend',`<button type="button" class="fab" id="fab">${ico('plus')}${kar?'નવો કારીગર':'નવો ઓર્ડર'}</button>`);$('#fab').onclick=kar?()=>karForm():()=>startWizard()}
   const nv={customer:'home',custEdit:'home',order:'orders',wiz:'orders',karigar:'karigars',citem:'settings',dues:'dash'}[view.v]||view.v;
   document.querySelectorAll('#nav [data-nav]').forEach(b=>b.dataset.nav===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
@@ -1481,6 +1483,7 @@ function groupShow(g){
    ${g.lines.map((l,i)=>{const si=SK.indexOf(l.status||'new'),nx=SK[si+1];return `<div class="ln"><div class="row sp"><b class="lnh">${lab} ${i+1}${isA&&l.desc?' — '+esc(l.desc):''} ${tagChip(l.tag)}</b><span class="pill st-${esc(l.status||'new')}">${esc(STATUS[l.status||'new'])}</span></div>
      ${!isA&&!sameM?g.parts.map(p=>`<details class="lm"><summary>${esc(gName(p))}નાં માપ ${missBadge(g.fields[p],l.meas?.[p])}</summary>${mtiles(g.fields[p],l.meas?.[p])}</details>`).join(''):''}
      ${thumbsView(g,l)}
+     ${isA?'':`<button type="button" class="btn sec cmp mcbtn" data-mc="${esc(g.id)}:${esc(l.id)}">${ico('tape')}માપ કાર્ડ — કારીગરને મોકલો</button>`}
      <div class="lmeta"><b>${rs(l.price)}</b>${cur.dueMode==='each'?` • ડિલિવરી ${esc(fmtD(l.due)||'—')}`:''}${l.kar?` • ${ico('needle','in')}${esc(karName(l.kar)||'—')}${num(l.labour)?' ('+rs(l.labour)+')':''}`:''}</div>
      ${l.note?`<div class="lnote">${ico('note','in')}${esc(l.note)}</div>`:''}
      <div class="lact${karOn()?'':' one'}">${karOn()?'':'<!--'}<select data-kar="${g.id}:${l.id}" aria-label="કારીગર"><option value="">કામ સોંપો…</option><option value="self" ${l.kar==='self'?'selected':''}>પોતે (હું જાતે)</option>${(settings.karigars||[]).map(k=>`<option value="${esc(k.id)}" ${l.kar===k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select>${karOn()?'':'-->'}${nx?`<button type="button" class="btn sec cmp" data-nx="${g.id}:${l.id}">${esc(STATUS[nx])} ${ico('arrow')}</button>`:''}</div></div>`}).join('')}
@@ -1524,6 +1527,7 @@ function orderShow(){
   $('#nxa')&&($('#nxa').onclick=async()=>{const nx=SK[si+1];L.forEach(x=>{if((x.l.status||'new')===st)x.l.status=nx});await save();toast('સ્ટેજ: '+STATUS[nx]);afterStage()});
   app.querySelectorAll('[data-nx]').forEach(b=>b.onclick=async()=>{const [gid,lid]=b.dataset.nx.split(':');const l=findG(gid)?.lines.find(x=>x.id===lid);if(!l)return;l.status=SK[SK.indexOf(l.status||'new')+1]||l.status;await save();afterStage()});
   app.querySelectorAll('[data-kar]').forEach(s=>s.onchange=async()=>{const [gid,lid]=s.dataset.kar.split(':');const g=findG(gid),l=g?.lines.find(x=>x.id===lid);if(!l)return;l.kar=s.value;if(s.value==='self')l.labour='';else if(s.value&&!num(l.labour))l.labour=String(catOf(g)?.labour??'');if(!s.value){l.labour='';l.lpaid=false}await save();toast(s.value?(s.value==='self'?'પોતાને સોંપ્યું':'કારીગરને સોંપ્યું'):'સોંપણી કાઢી')});
+  app.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const [gid,lid]=b.dataset.mc.split(':');const g=cur.items.find(x=>x.id===gid);const l=g?.lines.find(x=>x.id===lid);if(g&&l)measSheet(cur,g,l)});
   app.querySelectorAll('[data-dlp]').forEach(b=>b.onclick=()=>{const [gid,lid]=b.dataset.dlp.split(':');const g=cur.items.find(x=>x.id===gid);const l=g?.lines.find(x=>x.id===lid);if(g&&l)downloadPhotos(cur,g,l)});
   $('#takep')&&($('#takep').onclick=()=>takePayment(cur.customerId,cur.id));
   if(gl.length)bindStudio(c);
@@ -1972,6 +1976,144 @@ function workView(){
   <div class="card list">${L.length?L.map(x=>{const c=custOf(x.o),late=x.due&&x.due<today();return `<div class="rw sb sb-${late?'late':ws}"><button class="it" type="button" data-wo="${esc(x.o.id)}"><span>${groupPic(x.g)}<span class="tx"><b class="nm">${esc(x.g.name)}${x.g.lines.length>1?' — '+(x.i+1):''}</b><span class="meta">${tagChip(x.l.tag)}</span><span class="mut nm">${esc(c.name||'—')}${karOn()&&kn(x.l.kar)?' • '+ico('user','in')+esc(kn(x.l.kar)):''}</span><span class="mut nm">${late?'<span class="bal">મોડું</span> • ':''}ડિલિવરી ${esc(fmtD(x.due).slice(0,5)||'—')}</span></span></span></button>${ws==='ready'?`<button type="button" class="nxb give" data-give="${esc(x.o.customerId)}|${esc(x.o.id)}" aria-label="ગ્રાહકને આપો">${ico('rupee')}<span>આપો</span></button>`:`<button type="button" class="nxb" data-wn="${esc(x.o.id)}|${esc(x.l.id)}" aria-label="${esc(STATUS[nx])} માં મોકલો">${ico('arrow')}<span>${esc(STATUS[nx].split(' ')[0])}</span></button>`}</div>`}).join(''):`<div class="empty">${ws==='ready'?'આપવાનું કંઈ બાકી નથી':'આ સ્ટેજમાં કોઈ જોડ નથી'}</div>`}</div>`;
 }
 
+// ---------- karigar profile form (new + edit) ----------
+const KWORK=['કટિંગ','શર્ટ-પેન્ટ','કુર્તા-પાયજામા','સફારી / કોટ','બ્લાઉઝ','કુર્તી-સલવાર','ચણિયા-ચોળી','બાળકોનાં કપડાં','ભરતકામ','હેમ / કાજ-બટન','ઇસ્ત્રી / ફિનિશિંગ','પરચુરણ સુધારો'];
+const karSkill=k=>[...(k.works||[]),k.skill].filter(Boolean).join(', ');
+function karForm(k){
+  const isNew=!k;k=k||{id:uid(),name:'',phone:'',works:[],exp:'',city:'',pay:'piece',salary:'',joined:today(),notes:''};
+  const works=new Set(k.works||[]);
+  const {sh,close}=sheet(`<div class="sh"><h2>${isNew?'નવો કારીગર':'કારીગરની વિગત'}</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
+   <div class="g2"><label class="f">નામ *<input id="kf_name" value="${esc(k.name)}"></label>
+    <label class="f">મોબાઇલ<input id="kf_phone" inputmode="tel" value="${esc(k.phone||'')}"></label>
+    <label class="f">ગામ / સરનામું<input id="kf_city" value="${esc(k.city||'')}"></label>
+    <label class="f">અનુભવ (કેટલા વર્ષથી કામ કરે છે)<input id="kf_exp" inputmode="numeric" pattern="[0-9]*" value="${esc(k.exp||'')}" placeholder="જેમ કે 8"></label></div>
+   <div class="f" style="margin-bottom:8px">શું કામ કરે છે? (બધું ટિક કરો)</div>
+   <div class="rchips" id="kf_w">${KWORK.map(w=>`<button type="button" data-w="${esc(w)}" aria-pressed="${works.has(w)}">${esc(w)}</button>`).join('')}</div>
+   <label class="f" style="margin-top:12px">બીજું કામ (લિસ્ટમાં ન હોય તો)<input id="kf_skill" value="${esc(k.skill||'')}"></label>
+   <div class="f">પગાર કેવી રીતે?</div>${segH('kf_pay',[['piece','નંગ / જોડ પ્રમાણે'],['month','મહિને પગાર']],k.pay||'piece')}
+   <label class="f" id="kf_sal" style="margin-top:12px" ${k.pay==='month'?'':'hidden'}>મહિને પગાર (₹)<input id="kf_salary" inputmode="numeric" pattern="[0-9]*" value="${esc(k.salary||'')}"></label>
+   <div class="g2" style="margin-top:12px"><label class="f">ક્યારથી દુકાનમાં<input type="date" id="kf_join" value="${esc(k.joined||'')}"></label></div>
+   <label class="f">નોંધ<textarea id="kf_notes" rows="2">${esc(k.notes||'')}</textarea></label>
+   <div class="sacts"><button type="button" class="btn pri big full" id="kf_save">${ico('check')}સેવ કરો</button><button type="button" class="btn ghost full" data-x>રદ</button></div>`);
+  sh.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;works.has(w)?works.delete(w):works.add(w);b.setAttribute('aria-pressed',works.has(w))});
+  sh.querySelectorAll('input[name=kf_pay]').forEach(r=>r.onchange=()=>{sh.querySelector('#kf_sal').hidden=r.value!=='month'});
+  sh.querySelector('#kf_save').onclick=async()=>{const name=sh.querySelector('#kf_name').value.trim();if(!name){toast('નામ લખો');sh.querySelector('#kf_name').focus();return}
+    const nk={...k,name,phone:sh.querySelector('#kf_phone').value.trim(),city:sh.querySelector('#kf_city').value.trim(),exp:sh.querySelector('#kf_exp').value.trim(),works:[...works],skill:sh.querySelector('#kf_skill').value.trim(),
+      pay:sh.querySelector('input[name=kf_pay]:checked')?.value||'piece',salary:sh.querySelector('#kf_salary').value.trim(),joined:sh.querySelector('#kf_join').value,notes:sh.querySelector('#kf_notes').value.trim()};
+    const ks=settings.karigars||[];
+    try{await saveSettings({...settings,karigars:isNew?[...ks,nk]:ks.map(x=>x.id===nk.id?nk:x)});close();toast(isNew?'કારીગર ઉમેર્યો':'વિગત સેવ થઈ');rerender(render)}catch(e){toast(e.message)}};
+  setTimeout(()=>isNew&&sh.querySelector('#kf_name').focus(),150);
+}
+
+// ---------- measurement card (2D diagram with the customer's numbers) ----------
+const TOPS=new Set(['shirt','kurta','safari','blazer','jacket','sherwani','blouse','kurti','gown','kshirt','kkurta','frock','kkurti','kcholi']);
+const BOTS=new Set(['pant','pyjama','churidar','salwar','palazzo','kpant']);
+const SKIRTS=new Set(['chaniya','kchaniya']);
+const mShape=gid=>TOPS.has(gid)?'top':BOTS.has(gid)?'bot':SKIRTS.has(gid)?'skirt':(G(gid)?.fields||[]).some(f=>f.id==='ch')?'top':(G(gid)?.fields||[]).some(f=>f.id==='th'||f.id==='bot')?'bot':'';
+function arrowLine(x,x1,y1,x2,y2,col){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=4;x.setLineDash([]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),h=16;[[x2,y2,a],[x1,y1,a+Math.PI]].forEach(([px,py,an])=>{x.beginPath();x.moveTo(px,py);x.lineTo(px-h*Math.cos(an-.45),py-h*Math.sin(an-.45));x.lineTo(px-h*Math.cos(an+.45),py-h*Math.sin(an+.45));x.closePath();x.fill()})}
+// place all number+value bubbles, nudging them so none overlap (keeps the diagram readable)
+function placeBubbles(x,items,col,bx,by,bw,bh){x.font=`800 26px ${FONT}`;const placed=[];
+  items.forEach(it=>{const t=it.val?`${it.n}  ${it.val}`:String(it.n);const w=Math.max(44,x.measureText(t).width+28),h=44;let cx=Math.min(bx+bw-w/2,Math.max(bx+w/2,it.x)),cy=Math.min(by+bh-h/2,Math.max(by+h/2,it.y));
+    const hit=(a,b)=>Math.abs(a.cx-b.cx)<(a.w+b.w)/2+6&&Math.abs(a.cy-b.cy)<(a.h+b.h)/2+4;
+    let r={cx,cy,w,h},k=0;while(placed.some(q=>hit(q,r))&&k<24){k++;const d=Math.ceil(k/2)*(h+6)*(k%2?1:-1);r={...r,cy:Math.min(by+bh-h/2,Math.max(by+h/2,cy+d))};if(k>12)r.cx=Math.min(bx+bw-w/2,Math.max(bx+w/2,cx+(k%2?1:-1)*(w*.6)))}
+    placed.push(r);bubble(x,r.cx,r.cy,it.n,it.val,col)})}
+function bubble(x,cx,cy,n,val,col){x.font=`800 26px ${FONT}`;const t=val?`${n}  ${val}`:String(n);const w=Math.max(44,x.measureText(t).width+28);x.fillStyle=col;rrect(x,cx-w/2,cy-22,w,44,22);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(t,cx,cy+9);x.textAlign='left'}
+// draws one garment diagram inside box (bx,by,bw,bh); returns list of [num,fieldId] used
+function drawGarment(x,gid,vals,fields,bx,by,bw,bh,unit){
+  const shp=mShape(gid);const has=id=>fields.some(f=>f.id===id);const v=id=>{const r=String(vals?.[id]??'').trim();return r?r+(unit(id)==='cm'?'cm':'″'):''};
+  const order=fields.map(f=>f.id);const N=id=>order.indexOf(id)+1;const col='#c2410c',line='#111827',fill='#f6f7f9';
+  x.save();x.lineJoin='round';x.lineCap='round';
+  const cx=bx+bw/2;
+  if(shp==='top'){const sleeveLong=!['blouse','kcholi','jacket','frock'].includes(gid),noSleeve=gid==='jacket';
+    const short=['blouse','kcholi'].includes(gid);const W=bw*(short?.6:.5),top=by+bh*(short?.16:.14),bot=by+bh*(short?.8:['kurta','kurti','sherwani','gown','frock','kkurta','kkurti'].includes(gid)?.9:.78);
+    const sx=W/2,nk=W*.17,slvL=sleeveLong?bh*.5:bh*.2;
+    x.fillStyle=fill;x.strokeStyle=line;x.lineWidth=5;x.beginPath();
+    x.moveTo(cx-nk,top);x.quadraticCurveTo(cx,top+(gid==='blouse'?bh*.16:bh*.07),cx+nk,top);x.lineTo(cx+sx,top+bh*.04);
+    if(!noSleeve){x.lineTo(cx+sx+slvL*.62,top+bh*.04+slvL*.78);x.lineTo(cx+sx+slvL*.62-bw*.08,top+bh*.04+slvL*.86);x.lineTo(cx+sx*.92,top+bh*.24)}else x.quadraticCurveTo(cx+sx*.7,top+bh*.16,cx+sx*.92,top+bh*.26);
+    const flare=['frock','gown','kurti'].includes(gid)?W*.14:0;x.lineTo(cx+sx*.92+flare,bot);x.lineTo(cx-sx*.92-flare,bot);x.lineTo(cx-sx*.92,top+bh*.24);
+    if(!noSleeve){x.lineTo(cx-sx-slvL*.62+bw*.08,top+bh*.04+slvL*.86);x.lineTo(cx-sx-slvL*.62,top+bh*.04+slvL*.78)}else x.quadraticCurveTo(cx-sx*.7,top+bh*.16,cx-sx,top+bh*.04);
+    x.lineTo(cx-sx,top+bh*.04);x.closePath();x.fill();x.stroke();
+    if(['shirt','kurta','safari','blazer','sherwani','kshirt','kkurta'].includes(gid)){x.lineWidth=3;x.beginPath();x.moveTo(cx,top+bh*.07);x.lineTo(cx,bot);x.stroke()}
+    const P={};
+    if(has('sh')){const y=top-bh*.03;arrowLine(x,cx-sx,y,cx+sx,y,col);P.sh=[cx,y-30]}
+    if(has('len')){const X=cx-sx*.92-(flare||0)-34;arrowLine(x,X,top+bh*.04,X,bot,col);P.len=[X-6,(top+bot)/2]}
+    if(has('uch')){const y=top+bh*.13;arrowLine(x,cx-sx*.85,y,cx+sx*.85,y,col);P.uch=[cx,y-26]}
+    if(has('ch')){const y=top+bh*.22;arrowLine(x,cx-sx*.9,y,cx+sx*.9,y,col);P.ch=[cx,y-26]}
+    if(has('ub')){const y=top+bh*.31;arrowLine(x,cx-sx*.9,y,cx+sx*.9,y,col);P.ub=[cx,y-26]}
+    if(has('wa')){const y=Math.min(bot-24,top+bh*.4);arrowLine(x,cx-sx*.9,y,cx+sx*.9,y,col);P.wa=[cx,y-26]}
+    if(has('hip')&&bot-top>bh*.55){const y=bot-20;arrowLine(x,cx-sx*.92-flare*.8,y,cx+sx*.92+flare*.8,y,col);P.hip=[cx,y-26]}
+    if(!noSleeve&&(has('sl')||has('sll'))){const id=has('sl')?'sl':'sll';arrowLine(x,cx+sx+8,top+bh*.04-6,cx+sx+slvL*.62+6,top+bh*.04+slvL*.78-8,col);P[id]=[cx+sx+slvL*.62+20,top+bh*.04+slvL*.4]}
+    if(!noSleeve&&(has('cuff')||has('slb'))){const id=has('slb')?'slb':'cuff';const y=top+bh*.04+slvL*.82;arrowLine(x,cx-sx-slvL*.62+6,y,cx-sx-slvL*.62+bw*.07,y+slvL*.07,col);P[id]=[cx-sx-slvL*.62-20,y+40]}
+    if(has('bi')&&!noSleeve){const y=top+bh*.04+slvL*.38;arrowLine(x,cx-sx-slvL*.2,y-4,cx-sx-slvL*.38+bw*.07,y+16,col);P.bi=[cx-sx-slvL*.32-30,y-30]}
+    if(has('arm')){x.strokeStyle=col;x.lineWidth=4;x.setLineDash([10,8]);x.beginPath();x.moveTo(cx+sx,top+bh*.04);x.quadraticCurveTo(cx+sx*.78,top+bh*.15,cx+sx*.92,top+bh*.24);x.stroke();x.setLineDash([]);P.arm=[cx+sx*.62,top+bh*.17]}
+    if(has('col')||has('fn')){const id=has('fn')?'fn':'col';x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(cx,top);x.lineTo(cx,top+(gid==='blouse'?bh*.16:bh*.07));x.stroke();P[id]=[cx,top-(has('sh')?72:30)]}
+    if(has('bn')){P.bn=[cx+nk+60,top-(has('sh')?72:30)]}
+    if(has('apex')){x.strokeStyle=col;x.lineWidth=3;x.setLineDash([6,6]);x.beginPath();x.moveTo(cx-sx*.55,top+bh*.04);x.lineTo(cx-sx*.45,top+bh*.24);x.stroke();x.setLineDash([]);P.apex=[cx-sx*.48,top+bh*.12]}
+    if(has('slit')){x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(cx+sx*.92+flare-6,bot);x.lineTo(cx+sx*.92+flare*.6-6,bot-bh*.16);x.stroke();P.slit=[cx+sx*.92+flare+40,bot-bh*.08]}
+    if(has('back')){P.back=[cx,top+bh*.02]}
+    placeBubbles(x,order.filter(id=>P[id]).map(id=>({n:N(id),val:v(id),x:P[id][0],y:P[id][1]})),col,bx,by,bw,bh);
+  }else if(shp==='bot'){const top=by+bh*.06,bot=by+bh*.96,W=bw*.42,crotch=top+bh*.3;const wid=gid==='palazzo'?W*.32:gid==='churidar'||gid==='pyjama'?-W*.1:0;
+    x.fillStyle=fill;x.strokeStyle=line;x.lineWidth=5;x.beginPath();x.moveTo(cx-W/2,top);x.lineTo(cx+W/2,top);x.lineTo(cx+W/2+W*.04+wid,bot);x.lineTo(cx+W*.06,bot);x.lineTo(cx,crotch);x.lineTo(cx-W*.06,bot);x.lineTo(cx-W/2-W*.04-wid,bot);x.closePath();x.fill();x.stroke();
+    x.lineWidth=3;x.beginPath();x.moveTo(cx-W/2,top+bh*.05);x.lineTo(cx+W/2,top+bh*.05);x.stroke();
+    const P={};
+    if(has('wa')){arrowLine(x,cx-W/2,top-22,cx+W/2,top-22,col);P.wa=[cx,top-50]}
+    if(has('hip')){const y=top+bh*.16;arrowLine(x,cx-W/2-2,y,cx+W/2+2,y,col);P.hip=[cx,y-26]}
+    if(has('rise')){arrowLine(x,cx+W*.08,top+bh*.06,cx+W*.08,crotch,col);P.rise=[cx+W*.08+70,top+bh*.2]}
+    if(has('th')){const y=crotch+bh*.06;arrowLine(x,cx-W/2-W*.01,y,cx-W*.04,y,col);P.th=[cx-W*.27,y-26]}
+    if(has('kn')){const y=top+bh*.58;arrowLine(x,cx-W/2-W*.02-wid*.5,y,cx-W*.05,y,col);P.kn=[cx-W*.28,y-26]}
+    if(has('calf')){const y=top+bh*.74;arrowLine(x,cx-W/2-W*.03-wid*.7,y,cx-W*.055,y,col);P.calf=[cx-W*.29,y-26]}
+    if(has('bot')){const y=bot+22;arrowLine(x,cx+W*.06,y,cx+W/2+W*.04+wid,y,col);P.bot=[cx+W*.3,y+34]}
+    if(has('len')){const X=cx+W/2+W*.04+wid+40;arrowLine(x,X,top,X,bot,col);P.len=[X+10,(top+bot)/2]}
+    placeBubbles(x,order.filter(id=>P[id]).map(id=>({n:N(id),val:v(id),x:P[id][0],y:P[id][1]})),col,bx,by,bw,bh);
+  }else if(shp==='skirt'){const top=by+bh*.1,bot=by+bh*.8,W=bw*.34,F=bw*.72;
+    x.fillStyle=fill;x.strokeStyle=line;x.lineWidth=5;x.beginPath();x.moveTo(cx-W/2,top);x.lineTo(cx+W/2,top);x.lineTo(cx+F/2,bot);x.quadraticCurveTo(cx,bot+bh*.06,cx-F/2,bot);x.closePath();x.fill();x.stroke();
+    const P={};
+    if(has('wa')){arrowLine(x,cx-W/2,top-22,cx+W/2,top-22,col);P.wa=[cx,top-50]}
+    if(has('hip')){const y=top+bh*.14;arrowLine(x,cx-W/2-bw*.04,y,cx+W/2+bw*.04,y,col);P.hip=[cx,y-26]}
+    if(has('len')){arrowLine(x,cx,top+8,cx,bot+bh*.04,col);P.len=[cx+70,(top+bot)/2]}
+    if(has('flare')){const y=bot+bh*.09;arrowLine(x,cx-F/2,y,cx+F/2,y,col);P.flare=[cx,y+34]}
+    placeBubbles(x,order.filter(id=>P[id]).map(id=>({n:N(id),val:v(id),x:P[id][0],y:P[id][1]})),col,bx,by,bw,bh);
+  }
+  x.restore();return !!shp;
+}
+async function measCard(o,g,l){
+  await fontsReady();const c=custOf(o);const sameM=g.same||g.lines.length===1;const vals=sameM?g.meas:(l.meas||{});
+  const parts=g.type==='a'?[]:g.parts;const W=1080,DH=760,LH=54;
+  const blocks=parts.map(p=>{const fields=g.fields[p]||[];return {p,fields,v:vals?.[p]||{},rows:fields.length}});
+  const dh=p=>({top:['blouse','kcholi'].includes(p)?640:['kurta','kurti','sherwani','gown','frock','kkurta','kkurti'].includes(p)?DH:680,bot:DH,skirt:600})[mShape(p)]||0;
+  const H=430+blocks.reduce((s,b)=>s+110+dh(b.p)+Math.ceil(b.rows/2)*LH+40,0)+(l.note?80:0)+BRAND_H;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'માપ કાર્ડ');
+  let y=372;x.fillStyle='#111827';x.font=`700 42px ${FONT}`;x.fillText(fitText(x,`${g.name}${g.lines.length>1?' — જોડ '+(g.lines.indexOf(l)+1):''}`,W-380),48,y);
+  x.font=`700 30px ui-monospace,Menlo,monospace`;const tg=l.tag?'#'+l.tag:'';const tw=x.measureText(tg).width+28;if(tg){x.fillStyle='#111827';rrect(x,W-48-tw,y-36,tw,48,10);x.fill();x.fillStyle='#f5b400';x.fillText(tg,W-48-tw+14,y-2)}
+  y+=46;x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;const due=o.dueMode==='each'?l.due:o.due;x.fillText(fitText(x,`${c.name||''}  •  ડિલિવરી ${fmtD(due)||'—'}${l.kar?'  •  '+(karName(l.kar)||''):''}`,W-96),48,y);
+  y+=24;
+  for(const b of blocks){
+    y+=30;x.fillStyle='#eef0ff';rrect(x,32,y,W-64,64,16);x.fill();x.fillStyle='#3730a3';x.font=`800 32px ${FONT}`;x.fillText(`${gName(b.p)} (${(G(b.p)?.en||'').toUpperCase()})`,56,y+44);y+=80;
+    if(mShape(b.p)){drawGarment(x,b.p,b.v,b.fields,40,y,W-80,dh(b.p)-20,id=>b.fields.find(f=>f.id===id)?.unit);y+=dh(b.p)}
+    b.fields.forEach((f,i)=>{const col=i%2,row=Math.floor(i/2);const X=48+col*((W-96)/2),Y=y+row*LH;const val=String(b.v[f.id]??'').trim();
+      x.fillStyle=row%2?'#fff':'#f6f7f9';if(col===0){rrect(x,40,Y-4,W-80,LH-6,12);x.fill()}
+      x.fillStyle='#c2410c';x.beginPath();x.arc(X+18,Y+22,16,0,7);x.fill();x.fillStyle='#fff';x.font=`800 18px ${FONT}`;x.textAlign='center';x.fillText(String(i+1),X+18,Y+28);x.textAlign='left';
+      x.fillStyle='#374151';x.font=`500 25px ${FONT}`;x.fillText(fitText(x,f.name,(W-96)/2-170),X+46,Y+31);
+      x.textAlign='right';x.fillStyle=val?'#111827':'#c62828';x.font=`800 30px ${FONT}`;x.fillText(val?val+(f.unit==='cm'?' cm':'″'):(f.req?'બાકી':'—'),X+(W-96)/2-16,Y+32);x.textAlign='left'});
+    y+=Math.ceil(b.rows/2)*LH+10;
+  }
+  if(l.note){y+=20;x.fillStyle='#fff6d6';rrect(x,32,y,W-64,64,16);x.fill();x.fillStyle='#8a5a00';x.font=`600 28px ${FONT}`;x.fillText(fitText(x,'નોંધ: '+l.note,W-110),56,y+42)}
+  brandStrip(x,W,H-BRAND_H,BRAND_H);return cv;
+}
+const measText=(o,g,l)=>{const c=custOf(o);const vals=(g.same||g.lines.length===1)?g.meas:(l.meas||{});
+  return `${shop()} — માપ કાર્ડ\n${g.name}${l.tag?' #'+l.tag:''}\nગ્રાહક: ${c.name||''}\nડિલિવરી: ${fmtD(o.dueMode==='each'?l.due:o.due)||'—'}\n`+(g.type==='a'?'':g.parts.map(p=>`\n*${gName(p)}*\n`+(g.fields[p]||[]).map((f,i)=>`${i+1}. ${f.name}: ${String(vals?.[p]?.[f.id]??'').trim()||'—'}${String(vals?.[p]?.[f.id]??'').trim()?(f.unit==='cm'?' cm':'″'):''}`).join('\n')).join('\n'))+(l.note?`\n\nનોંધ: ${l.note}`:'')};
+async function measSheet(o,g,l){
+  const kk=(settings.karigars||[]).find(k=>k.id===l.kar);const txt=measText(o,g,l);
+  const {sh}=sheet(`<div class="sh"><h2>માપ કાર્ડ</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
+   <div id="cardbox" class="cardbox"><div class="empty">કાર્ડ બને છે…</div></div>
+   <div class="sacts"><button type="button" class="btn wa big full" id="m_img">${ico('chat')}કાર્ડ WhatsApp માં શેર કરો</button>
+    ${kk&&digits(kk.phone).length>=11?`<a class="btn sec big full" href="${esc(waHref(kk.phone,txt))}" target="_blank" rel="noopener">${ico('chat')}માપ લખાણ ${esc(kk.name)}ને મોકલો</a>`:''}
+    <button type="button" class="btn ghost full" data-x>બંધ કરો</button></div>`);
+  const cv=await measCard(o,g,l);const im=document.createElement('img');im.src=cv.toDataURL('image/png');im.alt='માપ કાર્ડ';sh.querySelector('#cardbox').replaceChildren(im);
+  sh.querySelector('#m_img').onclick=()=>saveImg(cv,`maap-${(l.tag||o.no||'card').replace(/[^\w-]+/g,'-')}.png`,txt);
+}
+
 // ---------- KARIGAR ----------
 function karWork(kid){return orders.flatMap(o=>linesOf(o).filter(x=>x.l.kar===kid).map(x=>({...x,o})))}
 async function saveSettings(ns){settings=ns;await db.doc(base+'/settings').set(JSON.parse(JSON.stringify(ns)))}
@@ -1982,11 +2124,8 @@ function karigarsView(){
   ${karOn()?'':'<!--'}<div class="seg big2" role="tablist"><label><input type="radio" name="kt" value="work" ${kt==='work'?'checked':''}><span>${ico('scissors','in')}કામગીરી</span></label><label><input type="radio" name="kt" value="kar" ${kt==='kar'?'checked':''}><span>${ico('user','in')}કારીગર</span></label></div>
   ${karOn()?'':'-->'}<div style="height:16px"></div>
   ${kt==='work'?`<p class="mut" style="margin:0 0 12px">દરેક જોડ કયા સ્ટેજમાં છે. કામ પૂરું થાય એટલે જમણું બટન દબાવો.</p>${workView()}`:`
-  <div class="card" id="kform" hidden><h2>નવો કારીગર</h2>
-   <div class="g2"><label class="f">નામ *<input id="k_name"></label><label class="f">મોબાઇલ<input id="k_phone" inputmode="tel"></label><label class="f">કામ (જેમ કે કટિંગ, લેડીઝ)<input id="k_skill"></label></div>
-   <div class="abar"><button class="btn" id="k_cancel" type="button">રદ</button><button class="btn pri" id="k_save" type="button">${ico('check')}સેવ કરો</button></div></div>
   <div class="card list">${(()=>{const w=karWork('self');const act=w.filter(x=>!['ready','done'].includes(x.l.status)).length;return `<div class="rw"><button class="it" type="button" data-k="self"><span><span class="av" style="background:var(--semi-t);color:var(--semi-d)">${ico('user')}</span><span class="tx"><b class="nm">પોતે (હું જાતે)</b><span class="mut nm">ચાલુ કામ: ${act}</span></span></span></button></div>`})()}${ks.length?ks.map(k=>{const w=karWork(k.id);const act=w.filter(x=>!['ready','done'].includes(x.l.status)).length;const due=w.filter(x=>!x.l.lpaid&&['ready','done'].includes(x.l.status)).reduce((s,x)=>s+num(x.l.labour),0);
-    return `<div class="rw"><button class="it" type="button" data-k="${esc(k.id)}"><span>${av(k.name)}<span class="tx"><b class="nm">${esc(k.name)}</b><span class="mut nm">${esc(k.skill||'કારીગર')} • ચાલુ કામ: ${act}</span>${due?`<span class="meta"><span class="bal">મજૂરી બાકી ${rs(due)}</span></span>`:''}</span></span></button></div>`}).join(''):'<div class="empty">હજુ કોઈ કારીગર નથી. નીચે “નવો કારીગર” દબાવો.</div>'}</div>
+    return `<div class="rw"><button class="it" type="button" data-k="${esc(k.id)}"><span>${av(k.name)}<span class="tx"><b class="nm">${esc(k.name)}</b><span class="mut nm">${esc(karSkill(k)||'કારીગર')}${k.exp?' • '+esc(k.exp)+' વર્ષ':''} • ચાલુ કામ: ${act}</span>${due?`<span class="meta"><span class="bal">મજૂરી બાકી ${rs(due)}</span></span>`:''}</span></span></button></div>`}).join(''):'<div class="empty">હજુ કોઈ કારીગર નથી. નીચે “નવો કારીગર” દબાવો.</div>'}</div>
   <p class="mut">ઓર્ડરમાં દરેક જોડ પર “કામ સોંપો” થી કારીગરને અથવા પોતાને કામ આપો. જોડ “તૈયાર” થાય એટલે કારીગરની મજૂરી અહીં બાકીમાં દેખાશે.</p>`}`;
   app.querySelectorAll('input[name=kt]').forEach(r=>r.onchange=()=>{view.kt=r.value;render()});
   app.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{view.ws2=b.dataset.ws;view.wsc=1;render()});
@@ -1997,9 +2136,6 @@ function karigarsView(){
     const nx=SK[SK.indexOf(l.status||'new')+1];if(!nx)return;l.status=nx;b.disabled=true;
     try{await saveOrderObj(o);toast((STATUS[nx])+' માં મોકલ્યું');if(was!=='ready'&&ost(o)==='ready')readySheet(custOf(o),o);render()}catch(e){toast(e.message);b.disabled=false}});
   if(kt==='work')return;
-  $('#k_cancel').onclick=()=>{$('#kform').hidden=true};
-  $('#k_save').onclick=async()=>{const name=$('#k_name').value.trim();if(!name){toast('નામ લખો');return}
-    try{await saveSettings({...settings,karigars:[...ks,{id:uid(),name,phone:$('#k_phone').value.trim(),skill:$('#k_skill').value.trim()}]});toast('કારીગર ઉમેર્યો');karigarsView()}catch(e){toast(e.message)}};
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go('karigar',{kid:b.dataset.k}));
 }
 function karigarView(){
@@ -2010,8 +2146,10 @@ function karigarView(){
   const row=x=>{const c=custOf(x.o);return `<div class="kw"><div><b>${esc(c.name||'—')}</b> <span class="pill st-${esc(x.l.status)}">${esc(STATUS[x.l.status])}</span><br><span class="mut">${x.l.tag?'#'+esc(x.l.tag)+' • ':''}${esc(x.g.name)}${x.g.lines.length>1?' — જોડ '+(x.i+1):''} • ડિલિવરી ${esc(fmtD(x.o.dueMode==='each'?x.l.due:x.o.due)||'—')}</span></div>
     <div class="kwr"><button type="button" class="btn sm2" data-lab="${esc(x.o.id)}:${esc(x.g.id)}:${esc(x.l.id)}" aria-label="મજૂરી બદલો">${rs(x.l.labour)} ${ico('edit')}</button>${['ready','done'].includes(x.l.status)?`<label class="tick sm"><input type="checkbox" data-lp="${esc(x.o.id)}:${esc(x.g.id)}:${esc(x.l.id)}" ${x.l.lpaid?'checked':''}><span>ચૂકવ્યું</span></label>`:''}</div></div>`};
   app.innerHTML=`<button class="back" type="button" id="bk">${ico('back')}બધા કારીગર</button>
-  <div class="card"><div class="ohead">${av(k.name)}<div class="tx"><b class="nm big">${esc(k.name)}</b><span class="mut nm">${esc([k.skill,k.phone].filter(Boolean).join(' • '))}</span></div><button class="icon" id="kedit" type="button" aria-label="કારીગરની વિગત બદલો">${ico('edit')}</button></div><div style="height:16px"></div>
-   <div class="sum"><div>ચાલુ કામ<b>${act.length}</b></div><div>મજૂરી બાકી<b class="bal">${rs(due)}</b></div><div>ચૂકવેલ<b class="paid">${rs(paid.reduce((s,x)=>s+num(x.l.labour),0))}</b></div></div>
+  <div class="card"><div class="ohead">${av(k.name)}<div class="tx"><b class="nm big">${esc(k.name)}</b><span class="mut nm">${esc([k.phone,k.city].filter(Boolean).join(' • '))}</span></div><button class="icon" id="kedit" type="button" aria-label="કારીગરની વિગત બદલો">${ico('edit')}</button></div><div style="height:16px"></div>
+   ${k.id!=='self'&&(karSkill(k)||k.exp||k.pay)?`<div class="kinfo">${k.exp?`<span><b>${esc(k.exp)} વર્ષ</b>અનુભવ</span>`:''}<span><b>${k.pay==='month'?(k.salary?rs(k.salary):'મહિને'):'નંગ પ્રમાણે'}</b>પગાર</span>${k.joined?`<span><b>${esc(fmtD(k.joined))}</b>થી દુકાનમાં</span>`:''}</div>
+   ${(k.works||[]).length||k.skill?`<div class="chips" style="margin-top:12px">${[...(k.works||[]),k.skill].filter(Boolean).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${k.notes?`<p class="mut" style="margin:8px 0 0">${esc(k.notes)}</p>`:''}`:''}
+   <div class="sum" style="margin-top:16px"><div>ચાલુ કામ<b>${act.length}</b></div><div>મજૂરી બાકી<b class="bal">${rs(due)}</b></div><div>ચૂકવેલ<b class="paid">${rs(paid.reduce((s,x)=>s+num(x.l.labour),0))}</b></div></div>
    <div class="qgrid">${qtel(k.phone)}${qwa(k.phone,MSG.kar(k),'WhatsApp')}</div>
    ${due?`<button class="btn pri full" id="payall" type="button" style="margin-top:16px">${ico('check')}${rs(due)} મજૂરી ચૂકવી દીધી</button>`:''}</div>
   <h3>ચાલુ કામ (${act.length})${actV?` <span class="mut">• મજૂરી ${rs(actV)}</span>`:''}</h3><div class="card">${act.length?act.map(row).join(''):'<div class="empty">કોઈ ચાલુ કામ નથી</div>'}</div>
@@ -2023,7 +2161,7 @@ function karigarView(){
   app.querySelectorAll('[data-lab]').forEach(b=>b.onclick=async()=>{const v=await askNum('આ કામની મજૂરી (₹)',b.textContent.replace(/[^\d]/g,''),'મજૂરી');if(v==null)return;await upd(b.dataset.lab,l=>l.labour=String(num(v)));rerender(karigarView)});
   app.querySelectorAll('[data-lp]').forEach(b=>b.onchange=async()=>{await upd(b.dataset.lp,l=>l.lpaid=b.checked);rerender(karigarView)});
   $('#payall')&&($('#payall').onclick=async()=>{if(!await ask(`${k.name} ને ${rs(due)} મજૂરી ચૂકવી દીધી?`))return;const byO={};fin.forEach(x=>{x.l.lpaid=true;byO[x.o.id]=x.o});for(const o of Object.values(byO))await saveOrderObj(o);toast('મજૂરી ચૂકવાઈ');rerender(karigarView)});
-  $('#kedit').onclick=async()=>{const r=await askNum('કારીગરનું નામ',k.name,'નામ');if(r==null||!r.trim())return;const p=await askNum('મોબાઇલ',k.phone||'','મોબાઇલ');await saveSettings({...settings,karigars:settings.karigars.map(x=>x.id===k.id?{...x,name:r.trim(),phone:(p??x.phone).trim()}:x)});rerender(karigarView)};
+  $('#kedit').onclick=()=>{if(k.id==='self'){toast('“પોતે” ની વિગત બદલાતી નથી');return}karForm(k)};
   $('#kdel').onclick=async()=>{if(!await ask(`${k.name} ને કાઢવા છે?${act.length?`\n\nતેમનું ${act.length} ચાલુ કામ કોઈને સોંપેલું નહીં રહે.`:''}`))return;
     const byO={};act.forEach(x=>{x.l.kar='';x.l.labour='';byO[x.o.id]=x.o});for(const o of Object.values(byO))await saveOrderObj(o);
     await saveSettings({...settings,karigars:settings.karigars.filter(x=>x.id!==k.id)});go('karigars')};
