@@ -33,9 +33,9 @@
     collection:c=>({onSnapshot:(cb)=>sub(L.col,c,cb,csnap),get:async()=>{await ready;return csnap(c)}})
   };
   const user={id:async()=>'local',name:async()=>''};
-  const downloads={save:async({filename,data})=>{
+  const downloads={withText:true,save:async({filename,data,text})=>{
     const f=new File([data],filename,{type:data.type||'application/octet-stream'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share(text?{files:[f],text}:{files:[f]});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
     const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
   window.__rt={local:true,use:async n=>{if(n==='db')return db;if(n==='user')return user;if(n==='downloads')return downloads;throw new Error('not available')}};
   // ----- backup / restore -----
@@ -129,6 +129,9 @@ button{cursor:pointer}
 .ostrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px;background:var(--n50);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--n600)}.ostrip b{color:var(--n900)}
 .stab.cur{border-color:var(--act);color:var(--act);background:var(--act-t)}
 .lact.one{grid-template-columns:1fr}
+.paidok{display:flex;gap:12px;align-items:center;background:var(--ok-t);border:1.5px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:var(--r);padding:16px;margin:16px 0 4px;color:var(--ok)}
+.paidok>svg{width:36px;height:36px;flex:none;background:var(--ok);color:#fff;border-radius:50%;padding:7px}.paidok b{display:block;font-size:17px}.paidok span{font-size:13px;color:var(--n600)}
+.sacts .btn.ghost,.sheet .btn.ghost{background:var(--n50);border-color:var(--n100);color:var(--n600)}
 </style>
 </head>
 <body>
@@ -917,9 +920,20 @@ function fabricImg(a,b,kind){
 }
 const DEMO_V={len:{shirt:29.5,pant:40,kurta:42,pyjama:40,safari:30,blouse:14.5,kurti:40,salwar:39,churidar:40,chaniya:41,kshirt:20,kpant:28},sh:16.5,ch:38,wa:34,hip:39,sl:24,col:15.5,cuff:10,bi:13,th:23,kn:17,bot:15,rise:11,calf:14,slb:12,uch:33,ub:30,arm:16,sll:11,fn:7,bn:8,apex:9.5,slit:9,flare:120,back:16};
 function demoMeas(gid,j,kid){const g=G(gid);if(!g)return {};const o={};g.fields.forEach(f=>{let v=DEMO_V[f.id];if(v&&typeof v==='object')v=v[gid]??v.shirt;if(v==null)return;if(kid)v=Math.round(v*.62*2)/2;o[f.id]=String(v+j)});return o}
+const DEMO_K=['k1','k2','k3'];
+const demoCusts=()=>customers.filter(c=>c.demo);
+async function removeDemo(){
+  const dc=new Set(demoCusts().map(c=>c.id));const os=orders.filter(o=>dc.has(o.customerId)||o.demo);
+  for(const o of os)await db.doc(base+'/lists/orders/'+o.id).delete();
+  for(const id of dc)await db.doc(base+'/lists/customers/'+id).delete();
+  orders=orders.filter(o=>!os.includes(o));customers=customers.filter(c=>!dc.has(c.id));
+  const used=new Set(orders.flatMap(o=>linesOf(o).map(x=>x.l.kar)));
+  await saveSettings({...settings,seeded:true,karigars:(settings.karigars||[]).filter(k=>!DEMO_K.includes(k.id)||used.has(k.id))});
+  return {c:dc.size,o:os.length};
+}
 async function addDemo(){
   const K=[{id:'k1',name:'રમેશભાઈ કટિંગ માસ્તર',phone:'9824011111',skill:'કટિંગ'},{id:'k2',name:'સલીમભાઈ',phone:'9824022222',skill:'શર્ટ-પેન્ટ સિલાઈ'},{id:'k3',name:'હંસાબેન',phone:'9824033333',skill:'લેડીઝ કપડાં'}];
-  settings={...settings,karigars:K};await db.doc(base+'/settings').set(settings);
+  settings={...settings,karigars:[...(settings.karigars||[]).filter(k=>!K.some(x=>x.id===k.id)),...K]};await db.doc(base+'/settings').set(settings);
   const FAB=[['#dbeafe','#1e3a8a','check'],['#374151','#111827','plain'],['#ffffff','#94a3b8','pin'],['#1f2937','#000','plain'],['#fde68a','#92400e','check'],['#78716c','#44403c','plain'],['#fce7f3','#be185d','dot'],['#7f1d1d','#fbbf24','stripe'],['#ecfccb','#3f6212','check'],['#e0f2fe','#0369a1','stripe']];
   // name, phone, city, g, [ [type,ref,qty,status(es),kar] ], dateOff, dueOff, paid, dueMode
   const P=[
@@ -1581,10 +1595,10 @@ PRESENTATION:
 function sheet(html,bind){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(sh);
   const close=()=>sh.remove();sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-x]'))close()});bind?.(sh,close);return {sh,close}}
 let dls=null;window.__rt?.use?.('downloads').then(d=>dls=d).catch(()=>{});
-async function saveImg(canvas,name){
+async function saveImg(canvas,name,text){
   if(!dls){toast('અહીં ફોટો સેવ નથી થઈ શકતો — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return false}
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-  try{await dls.save({filename:name,data:blob});toast('ફોટો તૈયાર — WhatsApp માં જોડો');return true}
+  try{await dls.save(dls.withText&&text?{filename:name,data:blob,text}:{filename:name,data:blob});toast('ફોટો તૈયાર — WhatsApp માં જોડો');return true}
   catch(e){if(e?.code==='declined')return false;if(e?.code==='host_unavailable'){toast('આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો');return false}toast('સેવ ન થયું');return false}
 }
 // ---------- canvas drawing helpers ----------
@@ -1628,6 +1642,39 @@ async function orderCard(o){
   return cv;
 }
 const orderText=(c,o)=>`નમસ્તે ${c.name||''},\n${shop()} માં તમારો ઓર્ડર મળી ગયો છે ✅\nઓર્ડર નં: #${o.no||''}\n${linesOf(o).map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''} — ${rs(l.price)}`).join('\n')}\nડિલિવરી: ${fmtD(odue(o))||'—'}\nકુલ: ${rs(otot(o))} | એડવાન્સ: ${rs(o.paid)} | બાકી: ${rs(bal(o))}\nઆભાર 🙏`;
+// hand-over: thank-you card for the pairs given today
+async function thankCard(c,items,os){
+  await fontsReady();const W=1080,rowH=96,H=760+items.length*rowH+260;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'');
+  x.fillStyle='#16a34a';x.beginPath();x.arc(W/2,330,64,0,7);x.fill();tick(x,W/2,330,64,'#fff');
+  x.textAlign='center';x.fillStyle='#111827';x.font=`800 64px ${FONT}`;x.fillText('આભાર!',W/2,470);
+  x.fillStyle='#4b5563';x.font=`500 32px ${FONT}`;x.fillText(fitText(x,`${c.name||''} — તમારાં કપડાં આપી દીધાં`,W-120),W/2,526);
+  x.font=`500 28px ${FONT}`;x.fillText(`તારીખ ${fmtD(today())}  •  ${os.map(o=>'#'+(o.no||'')).join(', ')}`,W/2,572);
+  let y=620;x.textAlign='left';
+  items.forEach(({g,l,i},k)=>{const top=y+k*rowH;x.fillStyle=k%2?'#fff':'#f6f7f9';rrect(x,48,top,W-96,rowH-12,20);x.fill();
+    x.fillStyle='#16a34a';x.beginPath();x.arc(96,top+42,18,0,7);x.fill();tick(x,96,top+42,18,'#fff');
+    x.fillStyle='#111827';x.font=`700 32px ${FONT}`;x.fillText(fitText(x,g.name+(g.lines.length>1?` — ${i+1}`:''),W-520),132,top+54);
+    x.font=`700 24px ui-monospace,Menlo,monospace`;x.fillStyle='#4b5563';x.textAlign='right';x.fillText('#'+(l.tag||''),W-80,top+52);x.textAlign='left'});
+  y+=items.length*rowH+24;
+  const bill=os.reduce((a,o)=>a+otot(o),0),paid=os.reduce((a,o)=>a+paidOf(o),0),due=os.reduce((a,o)=>a+bal(o),0);
+  [['કુલ',rs(bill),'#111827'],['જમા',rs(paid),'#15803d'],[due?'બાકી':'પૂરું ચૂકવેલ',due?rs(due):'✓','#'+(due?'c62828':'15803d')]].forEach(([a,b,col],k)=>{const X=48+k*((W-96)/3);x.fillStyle='#f6f7f9';rrect(x,X+6,y,(W-96)/3-12,130,22);x.fill();x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.textAlign='center';x.fillText(a,X+(W-96)/6,y+48);x.fillStyle=col;x.font=`800 44px ${FONT}`;x.fillText(b,X+(W-96)/6,y+104);x.textAlign='left'});
+  y+=190;x.textAlign='center';x.fillStyle='#111827';x.font=`700 34px ${FONT}`;x.fillText('ફરી પધારજો',W/2,y);
+  if(settings.phone){x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.fillText('ફોન: '+settings.phone,W/2,y+46)}
+  x.textAlign='left';return cv;
+}
+const thankText=(c,items,os)=>{const bill=os.reduce((a,o)=>a+otot(o),0),paid=os.reduce((a,o)=>a+paidOf(o),0),due=os.reduce((a,o)=>a+bal(o),0);
+  return `નમસ્તે ${c.name||''},\n${shop()} તરફથી આભાર!\nઆજે ${fmtD(today())} ના રોજ નીચેનાં કપડાં આપી દીધાં:\n${items.map(({g,l,i})=>`• ${g.name}${g.lines.length>1?' ('+(i+1)+')':''} #${l.tag||''}`).join('\n')}\n\nઓર્ડર: ${os.map(o=>'#'+(o.no||'')).join(', ')}\nકુલ: ${rs(bill)} | જમા: ${rs(paid)}${due?` | *બાકી: ${rs(due)}*`:' | પૂરું ચૂકવેલ'}\n\nફરી પધારજો.${settings?.phone?'\nફોન: '+settings.phone:''}`};
+async function thankSheet(c,keys){
+  const os=orders.filter(o=>linesOf(o).some(x=>keys.has(o.id+':'+x.l.id)));const items=os.flatMap(o=>linesOf(o).filter(x=>keys.has(o.id+':'+x.l.id)));if(!items.length)return;
+  const txt=thankText(c,items,os);
+  const {sh}=sheet(`<div class="sh"><h2>${items.length} જોડ આપી દીધી</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
+   <div id="cardbox" class="cardbox"><div class="empty">કાર્ડ બને છે…</div></div>
+   <div class="sacts"><button type="button" class="btn wa big full" id="t_img">${ico('chat')}WhatsApp માં ઓર્ડર સમરી શેર કરો</button>
+    ${digits(c.phone).length>=11?`<a class="btn sec big full" id="t_txt" href="${esc(waHref(c.phone,txt))}" target="_blank" rel="noopener">${ico('chat')}ફક્ત લખાણ ${esc(c.name||'')}ને મોકલો</a>`:''}
+    <button type="button" class="btn ghost full" data-x>બંધ કરો</button></div>`);
+  const cv=await thankCard(c,items,os);const im=document.createElement('img');im.src=cv.toDataURL('image/png');im.alt='આભાર કાર્ડ';sh.querySelector('#cardbox').replaceChildren(im);
+  sh.querySelector('#t_img').onclick=()=>saveImg(cv,`thanks-${os[0]?.no||'order'}.png`,txt);
+}
 async function shareOrder(o,fresh){
   const c=custOf(o);
   const {sh,close}=sheet(`<div class="sh"><h2>${fresh?'ઓર્ડર સેવ થયો':'ઓર્ડર કાર્ડ'}</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
@@ -1641,7 +1688,7 @@ async function shareOrder(o,fresh){
     <button type="button" class="btn ghost full" data-x>પછી</button></div>`);
   const cv=await orderCard(o);const im=document.createElement('img');im.src=cv.toDataURL('image/png');im.alt='ઓર્ડર કાર્ડ';sh.querySelector('#cardbox').replaceChildren(im);
   sh.querySelector('#s_go')?.addEventListener('click',e=>{e.target.closest('button').hidden=true;sh.querySelector('#s_two').hidden=false});
-  sh.querySelector('#s_img').onclick=()=>saveImg(cv,`order-${o.no||'card'}.png`);
+  sh.querySelector('#s_img').onclick=()=>saveImg(cv,`order-${o.no||'card'}.png`,orderText(c,o));
 }
 // ---------- payment QR card ----------
 const karOn=()=>settings?.karOn!==false;
@@ -1700,7 +1747,7 @@ async function paySheet(c,amt,note){
    <button type="button" class="btn ghost full" data-x>બંધ કરો</button></div>`);
   let cv=null;const draw=async()=>{cv=await payCard(c,a,note);const im=document.createElement('img');im.src=cv.toDataURL('image/png');im.alt='પેમેન્ટ QR';sh.querySelector('#cardbox').replaceChildren(im);const t=sh.querySelector('#s_txt');if(t)t.href=waHref(c.phone,payText(c,a,note))};
   draw();let dt;sh.querySelector('#p_amt').oninput=e=>{a=num(e.target.value);clearTimeout(dt);dt=setTimeout(draw,400)};
-  sh.querySelector('#s_img').onclick=()=>cv&&saveImg(cv,`payment-${a}.png`);
+  sh.querySelector('#s_img').onclick=()=>cv&&saveImg(cv,`payment-${a}.png`,payText(c,a,note));
   const remPaint=()=>{const k=c.remOff?'off':c.remindOn?'date':(c.remEvery?String(c.remEvery):'auto');sh.querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===k));
     const n=nextRem(c);sh.querySelector('#r_next').textContent=c.remOff?'બંધ છે':n?'આગલી યાદ: '+fmtD(n).slice(0,5):(remCfg().on?'':'ઓટો બંધ છે');
     sh.querySelector('[data-rm=auto]').textContent=`ઓટો (${remCfg().every} દિવસે)`};
@@ -1771,17 +1818,18 @@ async function applyPayment(cid,selKeys,modes,deliver,extra){
 function takePayment(cid,preOid){
   const c=customers.find(x=>x.id===cid)||custOf({customerId:cid});
   const os=orders.filter(o=>o.customerId===cid).sort((a,b)=>(a.created||0)-(b.created||0));
-  const L=os.flatMap(o=>linesOf(o).filter(x=>lineDue(x.l)>0||(x.l.status==='ready')).map(x=>({...x,o,k:o.id+':'+x.l.id})));
+  const L=os.flatMap(o=>linesOf(o).filter(x=>lineDue(x.l)>0||x.l.status!=='done').map(x=>({...x,o,k:o.id+':'+x.l.id})));
   const cred=credOf(c);
-  const sel=new Set(L.filter(x=>!preOid||x.o.id===preOid).map(x=>x.k));
-  const modes={};let touched=false,deliver=null,extra='keep';
+  const sel=new Set();// nothing pre-selected: the tailor ticks what the customer takes / pays for
+  const modes={};let touched=false,deliver=null,extra='keep',showPay=false;
   const {sh,close}=sheet(`<div class="sh"><h2>પૈસા જમા કરો</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
    <div class="pcust">${av(c.name)}<div class="tx"><b class="nm">${esc(c.name||'')}</b>${cred?`<span class="paid">એડવાન્સ જમા ${rs(cred)}</span>`:`<span>${esc([c.phone,c.city].filter(Boolean).join(' • '))}</span>`}</div></div>
    ${L.length?`<div class="psec" style="margin-top:0">1. શેના પૈસા? (જોડ પસંદ કરો)</div><div id="pl"></div>`:`<div class="note" style="margin:0 0 8px">કંઈ બાકી નથી. અહીં આપેલા પૈસા ગ્રાહકના ખાતામાં એડવાન્સ તરીકે જમા રહેશે.</div>`}
-   <div class="psec">${L.length?'2. ':''}કેવી રીતે આપ્યા?</div>
+   <div class="paidok" id="paidok" hidden>${ico('check')}<div><b>પૈસા પહેલેથી મળી ગયા છે</b><span>આ જોડના બધા પૈસા જમા છે. ફક્ત જોડ આપો.</span><button type="button" class="link" id="morepay" style="min-height:32px;padding:0">બીજા પૈસા જમા કરવા છે?</button></div></div>
+   <div id="paysec"><div class="psec">${L.length?'2. ':''}કેવી રીતે આપ્યા?</div>
    <div class="mchips">${Object.entries(PMODE).filter(([k])=>k!=='credit'||cred>0).map(([k,l])=>`<button type="button" class="mchip" data-m="${k}" aria-pressed="false">${ico(k==='cash'?'rupee':k==='upi'?'spark':k==='card'?'receipt':k==='credit'?'check':'plus')}${l}</button>`).join('')}</div>
    <div id="mi"></div>
-   <div id="psum" class="psum"></div>
+   <div id="psum" class="psum"></div></div>
    <label class="tick" id="dlv"><input type="checkbox" id="p_dlv"><span>પસંદ કરેલી જોડ ગ્રાહકને આપી દીધી<small>જોડ “ડિલિવર” થઈ જશે</small></span></label>
    <div class="sacts"><button type="button" class="btn pri big full" id="p_ok"></button><button type="button" class="btn ghost full" data-x>રદ</button></div>`);
   sh.querySelector('.mchips').style.gridTemplateColumns=`repeat(${cred>0?5:4},1fr)`;
@@ -1813,15 +1861,18 @@ function takePayment(cid,preOid){
     sh.querySelectorAll('input[name=xo]').forEach(r=>r.onchange=()=>{extra=r.value;sum()});
     const readyAll=sel.size&&L.filter(x=>sel.has(x.k)).every(x=>x.l.status==='ready');if(deliver===null)sh.querySelector('#p_dlv').checked=!!readyAll;
     sh.querySelector('#dlv').hidden=!sel.size;
+    const allPaid=sel.size>0&&due===0&&!got;sh.querySelector('#paidok').hidden=!allPaid;sh.querySelector('#paysec').hidden=allPaid&&!Object.keys(modes).length&&!showPay;
     const net=ex&&extra==='return'?got-ex:got;
-    const ok=sh.querySelector('#p_ok');ok.innerHTML=`${ico('check')}${got?rs(net)+' જમા કરો':sh.querySelector('#p_dlv').checked&&sel.size?'ફક્ત જોડ આપી દીધી':'રકમ લખો'}`;
+    const ok=sh.querySelector('#p_ok');ok.innerHTML=`${ico('check')}${got?rs(net)+' જમા કરો'+(sh.querySelector('#p_dlv').checked&&sel.size?' + જોડ આપો':''):sh.querySelector('#p_dlv').checked&&sel.size?'જોડ આપી દીધી':'રકમ લખો'}`;
     ok.disabled=num(modes.credit)>cred||(!got&&!(sh.querySelector('#p_dlv').checked&&sel.size))};
   drawList();drawModes();sum();
   sh.querySelector('#p_dlv').onchange=e=>{deliver=e.target.checked;sum()};
+  sh.querySelector('#morepay').onclick=()=>{showPay=true;sum()};
   sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const k=b.dataset.m;if(k==='upi'&&!(k in modes)&&!payCfg().upi&&!await ensureUpi())return;if(k in modes)delete modes[k];else modes[k]='';touched=true;drawModes();sum();if(k in modes)sh.querySelector(`[data-mv="${k}"]`)?.focus()});
   sh.querySelector('#p_ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
     try{const r=await applyPayment(cid,sel,Object.fromEntries(Object.entries(modes).filter(([,v])=>num(v)>0)),sh.querySelector('#p_dlv').checked,extra);
-      close();toast(r.back?`જમા થયા • ${rs(r.back)} છૂટા પાછા આપો`:r.kept?`જમા થયા • ${rs(r.kept)} એડવાન્સમાં`:(r.total?rs(r.total)+' જમા થયા':'જોડ ડિલિવર થઈ'));rerender(render)}catch(err){toast('સેવ ન થયું: '+err.message);b.disabled=false}};
+      const dl=sh.querySelector('#p_dlv').checked&&sel.size?new Set(sel):null;
+      close();if(dl)setTimeout(()=>thankSheet(c,dl),250);toast(r.back?`જમા થયા • ${rs(r.back)} છૂટા પાછા આપો`:r.kept?`જમા થયા • ${rs(r.kept)} એડવાન્સમાં`:(r.total?rs(r.total)+' જમા થયા':'જોડ ડિલિવર થઈ'));rerender(render)}catch(err){toast('સેવ ન થયું: '+err.message);b.disabled=false}};
 }
 
 // ---------- કામગીરી ----------
@@ -1919,6 +1970,10 @@ function settingsView(){
    <label class="tick sm" style="margin:0 0 12px"><input type="checkbox" id="t_ini" ${tagCfg().ini?'checked':''}><span>ગ્રાહકના નામના 2 અક્ષર આગળ લગાવો</span></label>
    <div class="tagdemo">ઉદાહરણ: <b id="t_demo"></b></div>
    <p class="mut" style="margin:8px 0 0">${tagCfg().mode==='run'?'દરેક નવા ઓર્ડરને આગળનો નંબર મળશે.':'તારીખ-મહિનો-વર્ષ, પછી એ દિવસનો ઓર્ડર નંબર.'} “/1, /2” = એ ઓર્ડરની જોડ નંબર. ઓર્ડર લિસ્ટમાં આ નંબરથી શોધી શકાય.</p></div>
+  ${(()=>{const dn=demoCusts().length,real=customers.length-dn;
+    if(dn)return `<div class="card" id="democ"><h2>${ico('trash','hi')}નમૂનાનો ડેટા</h2><p class="mut" style="margin:0 0 12px">એપ સમજવા માટે ${dn} નમૂનાના ગ્રાહક અને તેમના ઓર્ડર મૂકેલા છે. તમારું કામ શરૂ કરો તે પહેલાં કાઢી નાખો.${real?` તમારા પોતાના ${real} ગ્રાહક અને તેમના ઓર્ડર સલામત રહેશે.`:''}</p><button type="button" class="btn danger full" id="demoDel">${ico('trash')}નમૂનાનો ડેટા કાઢી નાખો</button></div>`;
+    if(!customers.length&&!orders.length)return `<div class="card" id="democ"><h2>${ico('plus','hi')}નમૂનાનો ડેટા</h2><p class="mut" style="margin:0 0 12px">એપ કેવી રીતે ચાલે છે તે જોવા 10 નમૂનાના ગ્રાહક અને ઓર્ડર ઉમેરો. પછી એક બટનથી કાઢી શકાશે.</p><button type="button" class="btn sec full" id="demoAdd">${ico('plus')}નમૂનાનો ડેટા ઉમેરો</button></div>`;
+    return ''})()}
   <div class="card" id="karc"><h2>${ico('user','hi')}કારીગર</h2>
    ${segH('k_on',[['1','કારીગર રાખું છું'],['0','હું એકલો જ']],karOn()?'1':'0')}
    <p class="mut" style="margin:12px 0 0">“હું એકલો જ” પસંદ કરો તો કારીગરનું ટેબ, કામ સોંપવાનું અને મજૂરીનો હિસાબ છુપાઈ જશે. કામગીરી (સ્ટેજ) ચાલુ રહેશે. ગમે ત્યારે પાછું ચાલુ કરી શકો.</p></div>
@@ -1948,6 +2003,10 @@ function settingsView(){
     settings={...settings,tag:t};tdemo();autosave(()=>saveSettings(settings))};
   $('#tagc').addEventListener('change',e=>{tsave();if(e.target.name==='t_mode'){keep();rerender(settingsView)}});
   $('#tagc').addEventListener('input',e=>{if(e.target.type!=='radio')tsave()});
+  $('#demoDel')&&($('#demoDel').onclick=async e=>{const btn=e.currentTarget;const dn=demoCusts().length;const n=orders.filter(o=>demoCusts().some(c=>c.id===o.customerId)).length;
+    if(!await ask(`${dn} નમૂનાના ગ્રાહક અને તેમના ${n} ઓર્ડર કાઢી નાખવા છે?\nતમારો પોતાનો ડેટા સલામત રહેશે. આ પાછું નહીં આવે.`))return;
+    btn.disabled=true;try{const r=await removeDemo();toast(`નમૂનાના ${r.c} ગ્રાહક અને ${r.o} ઓર્ડર કાઢ્યા`);rerender(settingsView)}catch(err){toast(err.message)}});
+  $('#demoAdd')&&($('#demoAdd').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;try{await addDemo();toast('નમૂનાનો ડેટા ઉમેર્યો');go('dash')}catch(err){toast(err.message)}});
   app.querySelectorAll('input[name=k_on]').forEach(r=>r.onchange=()=>{settings={...settings,karOn:r.value==='1'};autosave(()=>saveSettings(settings))});
   app.querySelectorAll('input[name=r_on]').forEach(r=>r.onchange=()=>{settings={...settings,rem:{...remCfg(),on:r.value==='1'}};autosave(()=>saveSettings(settings))});
   app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{settings={...settings,rem:{...remCfg(),every:num(b.dataset.re)}};app.querySelectorAll('[data-re]').forEach(x=>x.setAttribute('aria-pressed',x===b));autosave(()=>saveSettings(settings))});
