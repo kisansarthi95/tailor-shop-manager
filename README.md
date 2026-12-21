@@ -1,10 +1,10 @@
-# Tailor Shop Manager – દરજી એપ ✂️
+# TailorPro ✂️
 
 **Mobile app for tailors (darji) – customer measurements, orders with tag numbers, fabric photos, karigar work tracking, cash/UPI payments with QR, and WhatsApp order cards. Gujarati interface.**
 
 ### ▶️ એપ ખોલો: **https://kisansarthi95.github.io/tailor-shop-manager/**
 
-![Tailor Shop Manager](og.png)
+![TailorPro](og.png)
 
 ---
 

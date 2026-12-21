@@ -1,6 +1,6 @@
 {
-  "name": "Tailor Shop Manager – દરજી એપ",
-  "short_name": "દરજી એપ",
+  "name": "TailorPro – દરજીની દુકાન માટે",
+  "short_name": "TailorPro",
   "description": "માપ, ઓર્ડર, કારીગર, UPI QR અને WhatsApp કાર્ડ – દરજીની દુકાન માટે",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,21 @@
   "theme_color": "#4f46e5",
   "lang": "gu",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
