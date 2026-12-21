@@ -112,6 +112,9 @@ button{cursor:pointer}
 .xopt{display:grid;gap:8px;margin-top:8px}.xopt label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--n100);background:var(--card);border-radius:var(--r);padding:12px;font-weight:600;cursor:pointer;color:var(--n900)}
 .xopt label.on{border-color:var(--act);background:var(--act-t)}.xopt input{width:20px;height:20px;min-height:20px;margin:1px 0 0;flex:none;accent-color:var(--act)}.xopt small{display:block;font-weight:500;color:var(--n600);font-size:12.5px}
 .psum>b{color:var(--n900)}.mchip{min-width:0;font-size:12.5px}.qrb{min-height:48px}
+.pcust{display:flex;align-items:center;gap:12px;background:var(--act-t);border-radius:var(--r);padding:8px 12px;margin:-4px 0 16px}
+.pcust .av{width:40px;height:40px;flex:none;background:var(--card)}.pcust .tx{min-width:0;display:grid}
+.pcust b{font-size:18px;color:var(--n900);line-height:1.3}.pcust span{font-size:12.5px;color:var(--n600)}.pcust span.paid{color:var(--ok);font-weight:600}
 </style>
 </head>
 <body>
@@ -1707,7 +1710,7 @@ function takePayment(cid,preOid){
   const sel=new Set(L.filter(x=>!preOid||x.o.id===preOid).map(x=>x.k));
   const modes={};let touched=false,deliver=null,extra='keep';
   const {sh,close}=sheet(`<div class="sh"><h2>પૈસા જમા કરો</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
-   <div class="mut nm" style="margin:-4px 0 12px">${esc(c.name||'')}${cred?` • <b class="paid">એડવાન્સ જમા ${rs(cred)}</b>`:''}</div>
+   <div class="pcust">${av(c.name)}<div class="tx"><b class="nm">${esc(c.name||'')}</b>${cred?`<span class="paid">એડવાન્સ જમા ${rs(cred)}</span>`:`<span>${esc([c.phone,c.city].filter(Boolean).join(' • '))}</span>`}</div></div>
    ${L.length?`<div class="psec" style="margin-top:0">1. શેના પૈસા? (જોડ પસંદ કરો)</div><div id="pl"></div>`:`<div class="note" style="margin:0 0 8px">કંઈ બાકી નથી. અહીં આપેલા પૈસા ગ્રાહકના ખાતામાં એડવાન્સ તરીકે જમા રહેશે.</div>`}
    <div class="psec">${L.length?'2. ':''}કેવી રીતે આપ્યા?</div>
    <div class="mchips">${Object.entries(PMODE).filter(([k])=>k!=='credit'||cred>0).map(([k,l])=>`<button type="button" class="mchip" data-m="${k}" aria-pressed="false">${ico(k==='cash'?'rupee':k==='upi'?'spark':k==='card'?'receipt':k==='credit'?'check':'plus')}${l}</button>`).join('')}</div>
