@@ -99,7 +99,7 @@ button{cursor:pointer}
 .mchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mchip{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid var(--n100);background:var(--card);border-radius:var(--r);padding:8px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--n600);cursor:pointer;min-height:56px;justify-content:center}
 .mchip svg{width:20px;height:20px}.mchip[aria-pressed=true]{border-color:var(--act);background:var(--act-t);color:var(--act)}
-.mrow{display:flex;align-items:center;gap:8px;margin-top:8px}.mrow>span{width:56px;font-weight:600;font-size:14px}
+.mrow{display:flex;align-items:center;gap:8px;margin-top:8px}.mrow>span{width:64px;font-weight:600;font-size:14px}
 .pin{flex:1;display:flex;align-items:center;border:1.5px solid var(--n300);border-radius:var(--r);padding:0 12px;background:var(--card)}.pin span{color:var(--n600);font-weight:700}
 .pin input{border:0!important;outline:0;box-shadow:none!important;font-size:20px;font-weight:700;padding:8px;min-height:48px;background:none;width:100%}
 .psum{margin:16px 0 4px;background:var(--n50);border-radius:var(--r);padding:12px 16px;display:grid;gap:4px;font-size:14px}
@@ -108,6 +108,10 @@ button{cursor:pointer}
 .money.due{border:1.5px solid color-mix(in srgb,var(--bad) 30%,transparent)}
 .btn.full{width:100%}
 .gt{white-space:nowrap}
+.advl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;background:var(--ok-t);color:var(--ok);border-radius:var(--r);padding:8px 12px;font-weight:600;font-size:14px}.advl span{color:var(--n600);font-weight:500;font-size:12.5px;margin-left:auto}
+.xopt{display:grid;gap:8px;margin-top:8px}.xopt label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--n100);background:var(--card);border-radius:var(--r);padding:12px;font-weight:600;cursor:pointer;color:var(--n900)}
+.xopt label.on{border-color:var(--act);background:var(--act-t)}.xopt input{width:20px;height:20px;min-height:20px;margin:1px 0 0;flex:none;accent-color:var(--act)}.xopt small{display:block;font-weight:500;color:var(--n600);font-size:12.5px}
+.psum>b{color:var(--n900)}.mchip{min-width:0;font-size:12.5px}.qrb{min-height:48px}
 </style>
 </head>
 <body>
@@ -783,7 +787,7 @@ function custRow(c){
   const os=orders.filter(o=>o.customerId===c.id),act=os.filter(o=>ost(o)!=='done'),rd=os.filter(o=>ost(o)==='ready').length,due=os.reduce((s,o)=>s+bal(o),0);
   const last=os.map(o=>o.date).sort().pop();
   const info=act.length?`<span class="pill st-${rd?'ready':'stitch'}">${rd?rd+' તૈયાર — આપવાનું':act.length+' ઓર્ડર ચાલુ'}</span>`:`<span class="mut">${last?'છેલ્લે: '+esc(fmtD(last)):'હજુ ઓર્ડર નથી'}</span>`;
-  return `<div class="rw"><button class="it" type="button" data-c="${esc(c.id)}"><span>${av(c.name)}<span class="tx"><b class="nm">${esc(c.name)}</b><span class="meta">${info}${c.city?`<span class="mut nm">${esc(c.city)}</span>`:''}</span></span></span>${due?`<b class="ramt bal">${rs(due)}</b>`:''}</button></div>`;
+  return `<div class="rw"><button class="it" type="button" data-c="${esc(c.id)}"><span>${av(c.name)}<span class="tx"><b class="nm">${esc(c.name)}</b><span class="meta">${info}${c.city?`<span class="mut nm">${esc(c.city)}</span>`:''}</span></span></span>${due?`<b class="ramt bal">${rs(due)}</b>`:credOf(c)?`<b class="ramt paid">+${rs(credOf(c))}</b>`:''}</button></div>`;
 }
 function progBar(o){const L=linesOf(o);if(!L.length)return '';return `<span class="pbar" title="${L.filter(x=>['ready','done'].includes(x.l.status)).length}/${L.length} તૈયાર">${SK.slice(0,6).map((k,i)=>{const n=L.filter(x=>SK.indexOf(x.l.status||'new')>=i).length;return `<i style="--p:${n/L.length}"></i>`}).join('')}</span>`}
 function bindRows(){
@@ -1021,10 +1025,11 @@ function customer(){
   <div class="card"><div class="ohead">${av(c.name)}<div class="tx"><b class="nm big">${esc(c.name)}</b><span class="mut nm">${GEN[cg(c)]} • ${esc(c.phone||'મોબાઇલ નથી')}${c.city?' • '+esc(c.city):''}</span></div><button class="icon" type="button" id="ed" aria-label="ગ્રાહકની વિગત બદલો">${ico('edit')}</button></div>
   ${c.notes?`<p class="mut" style="margin:8px 0 0">${esc(c.notes)}</p>`:''}
   <div class="qgrid">${qtel(c.phone)}${qwa(c.phone,MSG.hi(c),'WhatsApp')}<button type="button" class="qt pri" id="no"><span class="qi">${ico('plus')}</span>નવો ઓર્ડર</button></div></div>
-  ${(()=>{const m=custMoney(c.id);const h=payHistory(c.id);if(!m.bill)return '';return `<div class="card money ${m.due?'due':''}"><div class="sh"><h2>${ico('rupee','hi')}હિસાબ</h2>${m.due?'':'<span class="pill st-ready">બધું ચૂકવેલ</span>'}</div>
+  ${(()=>{const m=custMoney(c.id);const h=payHistory(c.id);if(!m.bill&&!m.credit)return '';return `<div class="card money ${m.due?'due':''}"><div class="sh"><h2>${ico('rupee','hi')}હિસાબ</h2>${m.due?'':'<span class="pill st-ready">બધું ચૂકવેલ</span>'}</div>
    <div class="sum"><div>કુલ બિલ<b>${rs(m.bill)}</b></div><div>જમા<b class="paid">${rs(m.paid)}</b></div><div>બાકી<b class="bal">${rs(m.due)}</b></div></div>
-   ${m.due||m.os.some(o=>linesOf(o).some(x=>x.l.status==='ready'))?`<div class="abar">${m.due&&payCfg().upi?`<button class="btn sec" type="button" id="cqr">${ico('spark')}QR / યાદ કરાવો</button>`:'<span></span>'}<button class="btn pri" type="button" id="ctake">${ico('rupee')}પૈસા જમા કરો</button></div>`:''}
-   ${h.length?`<details class="hist"><summary>જમાની વિગત (${h.length})</summary>${h.map(p=>`<div><span>${esc(fmtD(p.date))}<small>${esc(modesTxt(p.modes))} • #${p.os.map(esc).join(', #')}</small></span><b class="paid">+${rs(p.amt)}</b></div>`).join('')}</details>`:''}</div>`})()}
+   ${m.credit?`<div class="advl">${ico('check','in')}એડવાન્સ જમા <b>${rs(m.credit)}</b><span>આગલા પૈસામાં વપરાશે</span></div>`:''}
+   ${true?`<div class="abar">${m.due?`<button class="btn sec" type="button" id="cqr">${ico('spark')}QR / યાદ કરાવો</button>`:'<span></span>'}<button class="btn pri" type="button" id="ctake">${ico('rupee')}પૈસા જમા કરો</button></div>`:''}
+   ${h.length?`<details class="hist"><summary>જમાની વિગત (${h.length})</summary>${h.map(p=>`<div><span>${esc(fmtD(p.date))}<small>${esc(modesTxt(p.modes))}${p.os.length?' • #'+p.os.map(esc).join(', #'):''}${p.adv?' • એડવાન્સ '+rs(p.adv):''}</small></span><b class="paid">+${rs(p.amt)}</b></div>`).join('')}</details>`:''}</div>`})()}
 
   <div class="card"><div class="sh"><h2>માપ</h2>${view.mEdit?'':`<button class="link" type="button" id="me">${ico('edit')}માપ બદલો</button>`}</div>
   <div class="gtabs" role="group" aria-label="કપડું">${gs.map(g=>{const n=Object.keys(c.meas?.[g.id]||{}).length;return `<button type="button" class="gtab" data-t="${g.id}" aria-pressed="${g.id===view.mt}">${gsvg(g.id)}<span>${esc(g.name)}</span>${n?`<i>${ico('check')}</i>`:''}</button>`}).join('')}<button type="button" class="gtab add" id="addg">${ico('plus')}<span>કપડું ઉમેરો</span></button></div>
@@ -1623,7 +1628,9 @@ async function payCard(c,amt,note){
 }
 const payText=(c,amt,note)=>{const b=payCfg();return `નમસ્તે ${c.name||''},\n${shop()} — ${note?note+' — ':''}બાકી રકમ ${rs(amt)} છે.\nઅનુકૂળતાએ ચૂકવશો 🙏\n\nUPI: ${b.upi}${b.payee?'\nનામ: '+b.payee:''}${b.acc?`\nબેંક: ${b.bank||''}\nA/c: ${b.acc}${b.ifsc?'\nIFSC: '+b.ifsc:''}`:''}${settings.phone?'\n📞 '+settings.phone:''}`};
 async function paySheet(c,amt,note){
-  if(!payCfg().upi){const v=await dlg('પેમેન્ટ QR માટે પહેલાં સેટિંગ્સમાં તમારો UPI ID લખો.',[{l:'સેટિંગ્સ ખોલો',v:true,cls:'pri'},{l:'પછી',v:false,cls:'ghost'}]);if(v){view.sb='bank';go('settings')}return}
+  if(!payCfg().upi){const r=await dlg('QR બનાવવા માટે તમારો UPI ID લખો (જેમ કે 98xxxxxx@ybl). એક જ વખત લખવાનો છે.',[{l:'સેવ કરો',v:true,cls:'pri'},{l:'રદ',v:false,cls:'ghost'}],{mode:'email',label:'UPI ID'});
+    const id=(r&&r.v&&r.val||'').trim();if(!id)return;if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)){toast('UPI ID ખોટો છે — @ સાથે લખો');return}
+    settings={...settings,bank:{...payCfg(),upi:id,payee:payCfg().payee||settings.shopName||''}};try{await saveSettings(settings)}catch(e){toast(e.message);return}}
   let a=num(amt);
   const {sh}=sheet(`<div class="sh"><h2>પેમેન્ટ QR</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
    <label class="f">રકમ (₹)<input id="p_amt" inputmode="decimal" value="${a}"></label>
@@ -1659,14 +1666,17 @@ function duesView(){
   app.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go('customer',{cid:b.dataset.dc}));
 }
 // ---------- PAYMENTS: money is tracked per pair (l.pd) so part-payments and part-deliveries stay exact ----------
-const PMODE={cash:'રોકડ',upi:'UPI',card:'કાર્ડ',other:'બીજું'};
+const PMODE={credit:'એડવાન્સ',cash:'રોકડ',upi:'UPI',card:'કાર્ડ',other:'બીજું'};
 const lineDue=l=>Math.max(0,num(l.price)-num(l.pd));
 function allocate(L,amt){let r=num(amt);for(const l of L){if(r<=0)break;const t=Math.min(lineDue(l),r);if(t>0){l.pd=String(num(l.pd)+t);r-=t}}return r}
 const modesTxt=m=>Object.entries(m||{}).filter(([,v])=>num(v)>0).map(([k,v])=>`${PMODE[k]||k} ${rs(v)}`).join(' + ');
-function custMoney(cid){const os=orders.filter(o=>o.customerId===cid);const bill=os.reduce((s,o)=>s+otot(o),0),paid=os.reduce((s,o)=>s+paidOf(o),0);return {bill,paid,due:Math.max(0,bill-paid),os}}
-function payHistory(cid){const m={};orders.filter(o=>o.customerId===cid).forEach(o=>(o.pays||[]).forEach(p=>{const e=m[p.id]=m[p.id]||{id:p.id,date:p.date,amt:0,modes:p.modes,os:[],note:p.note};e.amt+=num(p.amt);e.os.push(o.no||'')}));return Object.values(m).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
-// apply one payment over chosen pairs; extra money goes to the customer's other unpaid pairs (oldest first)
-async function applyPayment(cid,selKeys,modes,deliver,note){
+const credOf=c=>num(c?.credit);
+function custMoney(cid){const os=orders.filter(o=>o.customerId===cid);const bill=os.reduce((s,o)=>s+otot(o),0),paid=os.reduce((s,o)=>s+paidOf(o),0);const c=customers.find(x=>x.id===cid);return {bill,paid,due:Math.max(0,bill-paid),os,credit:credOf(c)}}
+function payHistory(cid){const m={};const add=(p,no)=>{const e=m[p.id]=m[p.id]||{id:p.id,date:p.date,amt:0,modes:p.modes,os:[],note:p.note,adv:0};if(no===null){e.adv+=num(p.amt);e.amt+=num(p.amt)}else{e.amt+=num(p.amt);e.os.push(no)}};
+  orders.filter(o=>o.customerId===cid).forEach(o=>(o.pays||[]).forEach(p=>add(p,o.no||'')));(customers.find(x=>x.id===cid)?.cpays||[]).forEach(p=>add(p,null));
+  return Object.values(m).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+// one payment over chosen pairs; extra goes to other unpaid pairs, then (if asked) stays as customer advance
+async function applyPayment(cid,selKeys,modes,deliver,extra){
   const total=Object.values(modes).reduce((s,v)=>s+num(v),0);const pid=uid(),d=today();
   const os=orders.filter(o=>o.customerId===cid).sort((a,b)=>(a.created||0)-(b.created||0));
   const before=new Map(os.map(o=>[o.id,paidOf(o)]));
@@ -1674,52 +1684,74 @@ async function applyPayment(cid,selKeys,modes,deliver,note){
   let left=allocate(pick,total);
   if(left>0)left=allocate(os.flatMap(o=>linesOf(o).map(x=>x.l)).filter(l=>!pick.includes(l)),left);
   if(deliver)os.forEach(o=>linesOf(o).forEach(x=>{if(selKeys.has(o.id+':'+x.l.id))x.l.status='done'}));
+  const c=customers.find(x=>x.id===cid);
+  // record what was really received: change given back comes off the cash
+  const rec={...modes};let change=extra==='return'?left:0;
+  for(const k of ['cash','other','upi','card']){if(change<=0)break;const t=Math.min(num(rec[k]),change);if(t>0){rec[k]=String(num(rec[k])-t);change-=t}}
+  Object.keys(rec).forEach(k=>{if(!(num(rec[k])>0))delete rec[k]});
   const changed=os.filter(o=>paidOf(o)!==before.get(o.id)||linesOf(o).some(x=>selKeys.has(o.id+':'+x.l.id)));
-  for(const o of changed){const a=paidOf(o)-before.get(o.id);if(a>0)(o.pays=o.pays||[]).push({id:pid,date:d,amt:String(a),modes,note:note||''});o.paid=String(paidOf(o));await saveOrderObj(o)}
+  for(const o of changed){const a=paidOf(o)-before.get(o.id);if(a>0)(o.pays=o.pays||[]).push({id:pid,date:d,amt:String(a),modes:rec,note:''});o.paid=String(paidOf(o));await saveOrderObj(o)}
+  if(c&&(num(modes.credit)>0||(extra==='keep'&&left>0))){
+    let cr=credOf(c)-num(modes.credit);const up={};
+    if(extra==='keep'&&left>0){cr+=left;up.cpays=[...(c.cpays||[]),{id:pid,date:d,amt:String(left),modes:rec,note:'એડવાન્સ જમા'}]}
+    up.credit=String(Math.max(0,cr));Object.assign(c,up);await db.doc(base+'/lists/customers/'+cid).update(up);
+  }
   if(cur){const f=orders.find(o=>o.id===cur.id);if(f)cur=clone(f)}
-  return {total,left};
+  return {total,left,kept:extra==='keep'?left:0,back:extra==='return'?left:0};
 }
 function takePayment(cid,preOid){
   const c=customers.find(x=>x.id===cid)||custOf({customerId:cid});
   const os=orders.filter(o=>o.customerId===cid).sort((a,b)=>(a.created||0)-(b.created||0));
   const L=os.flatMap(o=>linesOf(o).filter(x=>lineDue(x.l)>0||(x.l.status==='ready')).map(x=>({...x,o,k:o.id+':'+x.l.id})));
-  if(!L.length){toast('આ ગ્રાહકનું કંઈ બાકી નથી');return}
-  const sel=new Set(L.filter(x=>!preOid||x.o.id===preOid).filter(x=>lineDue(x.l)>0||x.l.status==='ready').map(x=>x.k));
-  const modes={cash:''};let touched=false,deliver=null;
+  const cred=credOf(c);
+  const sel=new Set(L.filter(x=>!preOid||x.o.id===preOid).map(x=>x.k));
+  const modes={};let touched=false,deliver=null,extra='keep';
   const {sh,close}=sheet(`<div class="sh"><h2>પૈસા જમા કરો</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
-   <div class="mut nm" style="margin:-4px 0 12px">${esc(c.name||'')}</div>
-   <div class="psec" style="margin-top:0">1. શેના પૈસા? (જોડ પસંદ કરો)</div><div id="pl"></div>
-   <div class="psec">2. કેવી રીતે આપ્યા?</div>
-   <div class="mchips">${Object.entries(PMODE).map(([k,l])=>`<button type="button" class="mchip" data-m="${k}" aria-pressed="${k in modes}">${ico(k==='cash'?'rupee':k==='upi'?'spark':k==='card'?'receipt':'plus')}${l}</button>`).join('')}</div>
+   <div class="mut nm" style="margin:-4px 0 12px">${esc(c.name||'')}${cred?` • <b class="paid">એડવાન્સ જમા ${rs(cred)}</b>`:''}</div>
+   ${L.length?`<div class="psec" style="margin-top:0">1. શેના પૈસા? (જોડ પસંદ કરો)</div><div id="pl"></div>`:`<div class="note" style="margin:0 0 8px">કંઈ બાકી નથી. અહીં આપેલા પૈસા ગ્રાહકના ખાતામાં એડવાન્સ તરીકે જમા રહેશે.</div>`}
+   <div class="psec">${L.length?'2. ':''}કેવી રીતે આપ્યા?</div>
+   <div class="mchips">${Object.entries(PMODE).filter(([k])=>k!=='credit'||cred>0).map(([k,l])=>`<button type="button" class="mchip" data-m="${k}" aria-pressed="false">${ico(k==='cash'?'rupee':k==='upi'?'spark':k==='card'?'receipt':k==='credit'?'check':'plus')}${l}</button>`).join('')}</div>
    <div id="mi"></div>
    <div id="psum" class="psum"></div>
    <label class="tick" id="dlv"><input type="checkbox" id="p_dlv"><span>પસંદ કરેલી જોડ ગ્રાહકને આપી દીધી<small>જોડ “ડિલિવર” થઈ જશે</small></span></label>
    <div class="sacts"><button type="button" class="btn pri big full" id="p_ok"></button><button type="button" class="btn ghost full" data-x>રદ</button></div>`);
+  sh.querySelector('.mchips').style.gridTemplateColumns=`repeat(${cred>0?5:4},1fr)`;
   const dueSel=()=>L.filter(x=>sel.has(x.k)).reduce((s,x)=>s+lineDue(x.l),0);
+  const allDue=()=>os.reduce((s,o)=>s+bal(o),0);
   const totalIn=()=>Object.values(modes).reduce((s,v)=>s+num(v),0);
-  const drawList=()=>{sh.querySelector('#pl').innerHTML=os.filter(o=>L.some(x=>x.o===o)).map(o=>`<div class="pgrp"><div class="mut" style="font-size:12.5px;margin:8px 0 4px">ઓર્ડર #${esc(o.no||'')} • ${esc(fmtD(o.date))}</div>${L.filter(x=>x.o===o).map(x=>`<label class="pline ${sel.has(x.k)?'on':''}"><input type="checkbox" data-pk="${esc(x.k)}" ${sel.has(x.k)?'checked':''}>${groupPic(x.g)}<span class="tx"><b class="nm">${esc(x.g.name)}${x.g.lines.length>1?' — '+(x.i+1):''}</b><span class="meta">${tagChip(x.l.tag)}<span class="pill st-${esc(x.l.status)}">${esc(STATUS[x.l.status])}</span></span></span><span class="pamt">${lineDue(x.l)?`<b>${rs(lineDue(x.l))}</b><small>બાકી</small>`:'<small class="paid">ચૂકવેલ</small>'}</span></label>`).join('')}</div>`).join('');
-    sh.querySelectorAll('[data-pk]').forEach(b=>b.onchange=()=>{b.checked?sel.add(b.dataset.pk):sel.delete(b.dataset.pk);if(!touched&&Object.keys(modes).length===1){modes[Object.keys(modes)[0]]=String(dueSel())}drawList();drawModes();sum()})};
+  const fill=()=>{// default split: advance first, rest in the last chosen mode
+    const ks=Object.keys(modes);if(!ks.length)return;let r=dueSel();
+    if('credit' in modes){const t=Math.min(cred,r);modes.credit=t?String(t):'';r-=t}
+    const others=ks.filter(k=>k!=='credit');others.forEach((k,i)=>{modes[k]=i===others.length-1&&r>0?String(r):(i===others.length-1?'':modes[k])});};
+  const drawList=()=>{const pl=sh.querySelector('#pl');if(!pl)return;pl.innerHTML=os.filter(o=>L.some(x=>x.o===o)).map(o=>`<div class="pgrp"><div class="mut" style="font-size:12.5px;margin:8px 0 4px">ઓર્ડર #${esc(o.no||'')} • ${esc(fmtD(o.date))}</div>${L.filter(x=>x.o===o).map(x=>`<label class="pline ${sel.has(x.k)?'on':''}"><input type="checkbox" data-pk="${esc(x.k)}" ${sel.has(x.k)?'checked':''}>${groupPic(x.g)}<span class="tx"><b class="nm">${esc(x.g.name)}${x.g.lines.length>1?' — '+(x.i+1):''}</b><span class="meta">${tagChip(x.l.tag)}<span class="pill st-${esc(x.l.status)}">${esc(STATUS[x.l.status])}</span></span></span><span class="pamt">${lineDue(x.l)?`<b>${rs(lineDue(x.l))}</b><small>બાકી</small>`:'<small class="paid">ચૂકવેલ</small>'}</span></label>`).join('')}</div>`).join('');
+    pl.querySelectorAll('[data-pk]').forEach(b=>b.onchange=()=>{b.checked?sel.add(b.dataset.pk):sel.delete(b.dataset.pk);if(!touched)fill();drawList();drawModes();sum()})};
   const drawModes=()=>{sh.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m in modes));
-    sh.querySelector('#mi').innerHTML=Object.keys(modes).map(k=>`<div class="mrow"><span>${PMODE[k]}</span><div class="pin"><span>₹</span><input inputmode="decimal" data-mv="${k}" value="${esc(modes[k])}" aria-label="${PMODE[k]} રકમ"></div>${k==='upi'&&payCfg().upi?`<button type="button" class="btn sec cmp" id="p_qr">QR</button>`:''}</div>`).join('');
+    sh.querySelector('#mi').innerHTML=Object.keys(modes).map(k=>`<div class="mrow"><span>${PMODE[k]}</span><div class="pin"><span>₹</span><input inputmode="decimal" data-mv="${k}" value="${esc(modes[k])}" aria-label="${PMODE[k]} રકમ"></div>${k==='upi'?`<button type="button" class="btn sec cmp qrb" data-qr>${ico('spark')}QR</button>`:''}</div>${k==='credit'?`<div class="mut" style="font-size:12.5px;margin:4px 0 0 64px">એડવાન્સમાં ${rs(cred)} છે</div>`:''}`).join('');
     sh.querySelectorAll('[data-mv]').forEach(i=>i.oninput=()=>{touched=true;modes[i.dataset.mv]=i.value;sum()});
-    sh.querySelector('#p_qr')?.addEventListener('click',()=>paySheet(c,num(modes.upi)||dueSel(),os.map(o=>'#'+(o.no||'')).filter((v,i,a)=>a.indexOf(v)===i).join(', ')))};
-  const sum=()=>{const due=dueSel(),got=totalIn();const all=os.reduce((s,o)=>s+bal(o),0);
-    let msg='';if(!sel.size&&!got)msg='<span class="mut">ઉપરથી જોડ પસંદ કરો</span>';
+    sh.querySelector('[data-qr]')?.addEventListener('click',()=>paySheet(c,num(modes.upi)||Math.max(0,dueSel()-totalIn()+num(modes.upi)),[...new Set(L.filter(x=>sel.has(x.k)).map(x=>'#'+(x.o.no||'')))].join(', ')))};
+  const sum=()=>{const due=dueSel(),got=totalIn(),all=allDue();const ex=Math.max(0,got-all);
+    let msg='';
+    if(num(modes.credit)>cred)msg=`<span class="bal">એડવાન્સમાં ફક્ત ${rs(cred)} છે</span>`;
+    else if(!got)msg=`<span class="mut">${L.length?'ઉપરથી જોડ પસંદ કરો અને રકમ લખો':'રકમ લખો'}</span>`;
     else if(got<due)msg=`<span>જમા <b>${rs(got)}</b></span><span class="bal">${rs(due-got)} ઉધાર બાકી રહેશે</span>`;
-    else if(got>due&&got-due<=all-due)msg=`<span>જમા <b>${rs(got)}</b></span><span class="paid">વધારાના ${rs(got-due)} બીજા બાકીમાં જમા થશે</span>`;
-    else if(got>all)msg=`<span class="bal">કુલ બાકી ${rs(all)} કરતાં વધારે રકમ છે</span>`;
+    else if(got>due&&!ex)msg=`<span>જમા <b>${rs(got)}</b></span><span class="paid">વધારાના ${rs(got-due)} બીજા બાકીમાં જમા થશે</span>`;
+    else if(ex)msg=`<span>જમા <b>${rs(got)}</b></span>${got-ex>due?`<span class="paid">${rs(got-ex-due)} બીજા બાકીમાં જમા થશે</span>`:''}<b style="margin-top:8px">વધારાના ${rs(ex)} નું શું કરવું?</b>
+      <div class="xopt"><label class="${extra==='keep'?'on':''}"><input type="radio" name="xo" value="keep" ${extra==='keep'?'checked':''}><span>ગ્રાહકના ખાતામાં એડવાન્સ જમા રાખો<small>આગલા ઓર્ડરમાં વપરાશે</small></span></label>
+      <label class="${extra==='return'?'on':''}"><input type="radio" name="xo" value="return" ${extra==='return'?'checked':''}><span>છૂટા પાછા આપ્યા<small>${rs(ex)} ગ્રાહકને પાછા આપો</small></span></label></div>`;
     else msg=`<span>જમા <b>${rs(got)}</b></span><span class="paid">પૂરું ચૂકવાઈ જશે</span>`;
-    sh.querySelector('#psum').innerHTML=`<div><span>પસંદ કરેલું બાકી</span><b>${rs(due)}</b></div>${msg}`;
+    sh.querySelector('#psum').innerHTML=`${L.length?`<div><span>પસંદ કરેલું બાકી</span><b>${rs(due)}</b></div>`:''}${msg}`;
+    sh.querySelectorAll('input[name=xo]').forEach(r=>r.onchange=()=>{extra=r.value;sum()});
     const readyAll=sel.size&&L.filter(x=>sel.has(x.k)).every(x=>x.l.status==='ready');if(deliver===null)sh.querySelector('#p_dlv').checked=!!readyAll;
-    const ok=sh.querySelector('#p_ok');ok.innerHTML=`${ico('check')}${got?rs(got)+' જમા કરો':'ફક્ત જોડ આપી દીધી'}`;ok.disabled=got>all||(!got&&!(sh.querySelector('#p_dlv').checked&&sel.size));
-
-    sh.querySelector('#dlv').hidden=!sel.size};
-  modes.cash=String(dueSel());drawList();drawModes();sum();
+    sh.querySelector('#dlv').hidden=!sel.size;
+    const net=ex&&extra==='return'?got-ex:got;
+    const ok=sh.querySelector('#p_ok');ok.innerHTML=`${ico('check')}${got?rs(net)+' જમા કરો':'ફક્ત જોડ આપી દીધી'}`;
+    ok.disabled=num(modes.credit)>cred||(!got&&!(sh.querySelector('#p_dlv').checked&&sel.size))};
+  if(cred>0&&dueSel()>0)modes.credit='';modes.cash='';fill();drawList();drawModes();sum();
   sh.querySelector('#p_dlv').onchange=e=>{deliver=e.target.checked;sum()};
-  sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k in modes){if(Object.keys(modes).length>1)delete modes[k]}else{const rest=Math.max(0,dueSel()-totalIn());modes[k]=rest?String(rest):''}touched=true;drawModes();sum()});
+  sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k in modes){if(Object.keys(modes).length>1)delete modes[k]}else{const rest=Math.max(0,dueSel()-totalIn());modes[k]=k==='credit'?String(Math.min(cred,rest)||''):(rest?String(rest):'')}touched=true;drawModes();sum()});
   sh.querySelector('#p_ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
-    try{const r=await applyPayment(cid,sel,Object.fromEntries(Object.entries(modes).filter(([,v])=>num(v)>0)),sh.querySelector('#p_dlv').checked,'');
-      close();toast(r.total?rs(r.total)+' જમા થયા':'જોડ ડિલિવર થઈ');rerender(render)}catch(err){toast('સેવ ન થયું: '+err.message);b.disabled=false}};
+    try{const r=await applyPayment(cid,sel,Object.fromEntries(Object.entries(modes).filter(([,v])=>num(v)>0)),sh.querySelector('#p_dlv').checked,extra);
+      close();toast(r.back?`જમા થયા • ${rs(r.back)} છૂટા પાછા આપો`:r.kept?`જમા થયા • ${rs(r.kept)} એડવાન્સમાં`:(r.total?rs(r.total)+' જમા થયા':'જોડ ડિલિવર થઈ'));rerender(render)}catch(err){toast('સેવ ન થયું: '+err.message);b.disabled=false}};
 }
 
 // ---------- કામગીરી ----------
