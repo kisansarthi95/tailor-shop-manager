@@ -141,6 +141,24 @@ button{cursor:pointer}
 .facer{display:flex;gap:12px;align-items:center}.facer img{width:72px;height:72px;border-radius:var(--r);object-fit:cover;flex:none;border:1px solid var(--n100)}.facer>div{display:grid;gap:2px}
 .kinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.kinfo span{background:var(--n50);border-radius:var(--r);padding:8px;font-size:12px;color:var(--n600);text-align:center}.kinfo b{display:block;font-size:15px;color:var(--n900)}
 .mcbtn{margin-top:12px;width:100%}
+/* motion (only while .anim is on, right after a screen opens) */
+@keyframes mvUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mvGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes mvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mvFade{from{opacity:0}to{opacity:1}}
+.anim>.card,.anim>.stats>.stat,.anim>.otiles,.anim .list>.rw,.anim>.remd{animation:mvUp .42s cubic-bezier(.2,.7,.2,1) both}
+.anim>.card:nth-of-type(2),.anim>.stats>.stat:nth-child(2){animation-delay:.05s}.anim>.card:nth-of-type(3),.anim>.stats>.stat:nth-child(3){animation-delay:.1s}
+.anim>.card:nth-of-type(4),.anim>.stats>.stat:nth-child(4){animation-delay:.15s}.anim>.card:nth-of-type(n+5){animation-delay:.2s}
+.anim .list>.rw:nth-child(2){animation-delay:.04s}.anim .list>.rw:nth-child(3){animation-delay:.08s}.anim .list>.rw:nth-child(4){animation-delay:.12s}.anim .list>.rw:nth-child(n+5){animation-delay:.16s}
+.mv-on .bars i,.mv-on .bars .stk{transform-origin:bottom;animation:mvGrowY .8s cubic-bezier(.2,.7,.2,1) both}
+.mv-on .bars div:nth-child(2) i,.mv-on .bars div:nth-child(2) .stk{animation-delay:.06s}.mv-on .bars div:nth-child(3) i,.mv-on .bars div:nth-child(3) .stk{animation-delay:.12s}
+.mv-on .bars div:nth-child(4) i,.mv-on .bars div:nth-child(4) .stk{animation-delay:.18s}.mv-on .bars div:nth-child(5) i,.mv-on .bars div:nth-child(5) .stk{animation-delay:.24s}
+.mv-on .bars div:nth-child(6) i,.mv-on .bars div:nth-child(6) .stk{animation-delay:.3s}
+.mv-on .bars em{animation:mvFade .5s .5s both}
+.mv-on .stepper span{transform-origin:left;animation:mvGrowX .45s cubic-bezier(.2,.7,.2,1) both}.mv-on .stepper span:nth-child(2){animation-delay:.06s}.mv-on .stepper span:nth-child(3){animation-delay:.12s}.mv-on .stepper span:nth-child(4){animation-delay:.18s}.mv-on .stepper span:nth-child(5){animation-delay:.24s}.mv-on .stepper span:nth-child(6){animation-delay:.3s}.mv-on .stepper span:nth-child(7){animation-delay:.36s}
+.mv-on .pop .t i,.mv-on .pbar i{transform-origin:left;animation:mvGrowX .7s cubic-bezier(.2,.7,.2,1) .15s both}
+.mv-wait .bars i,.mv-wait .bars .stk{transform:scaleY(0)}.mv-wait .pop .t i,.mv-wait .pbar i,.mv-wait .stepper span{transform:scaleX(0)}.mv-wait .bars em{opacity:0}
+@media (prefers-reduced-motion:reduce){.anim *,.mv-on *{animation:none!important;transition:none!important}.mv-wait *{transform:none!important;opacity:1!important}}
 </style>
 </head>
 <body>
@@ -780,6 +798,38 @@ function render(){
   if(['dash','home','orders','karigars'].includes(view.v)){app.insertAdjacentHTML('beforeend',`<button type="button" class="fab" id="fab">${ico('plus')}${kar?'નવો કારીગર':'નવો ઓર્ડર'}</button>`);$('#fab').onclick=kar?()=>karForm():()=>startWizard()}
   const nv={customer:'home',custEdit:'home',order:'orders',wiz:'orders',karigar:'karigars',citem:'settings',dues:'dash'}[view.v]||view.v;
   document.querySelectorAll('#nav [data-nav]').forEach(b=>b.dataset.nav===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  motion();
+}
+// ---------- motion: count-up numbers, growing bars, drawing donut, soft card entrance ----------
+// runs only when a screen is opened (not on every data refresh), and never when the phone asks for reduced motion
+let motionKey='';
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countPrep(el){
+  if(el.dataset.cu)return null;const t=el.textContent;const m=t.match(/[\d][\d,]*(\.\d+)?/);if(!m)return null;
+  const raw=m[0],target=parseFloat(raw.replace(/,/g,''));if(!isFinite(target)||target===0)return null;
+  const dec=(m[1]||'').length?m[1].length-1:0,comma=raw.includes(','),pre=t.slice(0,m.index),post=t.slice(m.index+raw.length);
+  const fmt=v=>{const n=dec?v.toFixed(dec):String(Math.round(v));return comma?Number(n).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):n};
+  el.dataset.cu=1;el.textContent=pre+fmt(0)+post;
+  return (dur=800,delay=0)=>{const t0=performance.now()+delay;const step=now=>{if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(target*e)+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)};
+}
+const NUMSEL='.stat .n, .sum b, .dc b, .lg b, .stab b, .pop b, .bars em, .ostrip b, .advl b';
+let mvIO=null;
+function motion(){
+  const key=[view.v,view.oid,view.cid,view.kid,view.f,view.ws2,view.kt,view.per].join('|');
+  if(key===motionKey||RM()||!('IntersectionObserver' in window))return;motionKey=key;
+  app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');
+  clearTimeout(motion.t);motion.t=setTimeout(()=>app.classList.remove('anim'),1600);
+  mvIO?.disconnect();
+  // every block with numbers or a chart waits until it is on screen, then counts / grows / draws
+  const blocks=[...app.querySelectorAll('.stats, .card, .stabs, .ostrip')].filter(b=>!b.parentElement.closest('.card, .stats')&&(b.querySelector(NUMSEL+', .bars, .donut, .pop, .stepper')||b.matches('.stabs, .ostrip')));
+  const run=b=>{b.classList.remove('mv-wait');b.classList.add('mv-on');
+    (b._cu||[]).forEach((f,i)=>f(800,Math.min(i,8)*45));
+    b.querySelectorAll('.donut svg circle[stroke-dasharray]').forEach((c,i)=>{const [L,C]=c.getAttribute('stroke-dasharray').split(' ');if(!C)return;
+      c.style.transition='none';c.style.strokeDasharray=`0 ${C}`;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition=`stroke-dasharray .9s cubic-bezier(.2,.7,.2,1) ${i*110}ms`;c.style.strokeDasharray=`${L} ${C}`}))})};
+  mvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mvIO.unobserve(e.target);run(e.target)}}),{threshold:.25});
+  blocks.forEach(b=>{b._cu=[...b.querySelectorAll(NUMSEL)].map(countPrep).filter(Boolean);b.classList.add('mv-wait');
+    b.querySelectorAll('.donut svg circle[stroke-dasharray]').forEach(c=>{const C=c.getAttribute('stroke-dasharray').split(' ')[1];if(C)c.style.strokeDasharray=`0 ${C}`});
+    mvIO.observe(b)});
 }
 function rerender(fn){const y=scrollY;fn();scrollTo(0,y)}
 
@@ -1674,7 +1724,9 @@ async function doDownload(o,g,l){
 }
 async function saveImg(canvas,name,text){
   if(!dls){toast('અહીં ફોટો સેવ નથી થઈ શકતો — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return false}
-  const blob=await new Promise(r=>canvas.toBlob(r,/\.jpe?g$/i.test(name)?'image/jpeg':'image/png',.92));
+  const type=/\.jpe?g$/i.test(name)?'image/jpeg':'image/png';
+  let blob=await new Promise(r=>{let done=false;const t=setTimeout(()=>{if(!done){done=true;r(null)}},4000);canvas.toBlob(b=>{if(!done){done=true;clearTimeout(t);r(b)}},type,.92)});
+  if(!blob){try{const u=canvas.toDataURL(type,.92);const bin=atob(u.split(',')[1]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type})}catch{toast('ફોટો બની શક્યો નહીં');return false}}
   try{await dls.save(dls.withText&&text?{filename:name,data:blob,text}:{filename:name,data:blob});toast('ફોટો તૈયાર — WhatsApp માં જોડો');return true}
   catch(e){if(e?.code==='declined')return false;if(e?.code==='host_unavailable'){toast('આ ફોનની એપમાં સેવ નથી થતું — ફોટા પર આંગળી દબાવી રાખો');return false}toast('સેવ ન થયું');return false}
 }
