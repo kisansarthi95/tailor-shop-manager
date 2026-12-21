@@ -1,7 +1,7 @@
 {
   "name": "Tailor Shop Manager – દરજી એપ",
   "short_name": "દરજી એપ",
-  "description": "માપ, ઓર્ડર, કારીગર, UPI QR અને WhatsApp કાર્ડ – મફત દરજી એપ",
+  "description": "માપ, ઓર્ડર, કારીગર, UPI QR અને WhatsApp કાર્ડ – દરજીની દુકાન માટે",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

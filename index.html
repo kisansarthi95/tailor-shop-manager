@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Free tailor (darji) shop app in Gujarati: customer measurements, orders with tag numbers, fabric photos, karigar work, cash/UPI payments with QR, WhatsApp order cards. Works offline on your phone.">
+<meta name="description" content="Tailor (darji) shop app in Gujarati: customer measurements, orders with tag numbers, fabric photos, karigar work, cash/UPI payments with QR, WhatsApp order cards. Works offline on your phone.">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="Tailor Shop Manager – દરજી એપ">
-<meta property="og:description" content="માપ, ઓર્ડર, કારીગર, UPI QR અને WhatsApp કાર્ડ – મફત, ફોનમાં ચાલે.">
+<meta property="og:description" content="માપ, ઓર્ડર, કારીગર, UPI QR અને WhatsApp કાર્ડ – દરજીની દુકાન માટે એપ.">
 <meta property="og:image" content="og.png">
-<script>/* Standalone storage for GitHub Pages: replaces the Claude runtime with IndexedDB on this phone. */
+<script>/* On-device storage (IndexedDB) */
 (function(){
   const DB='tailor-shop',ST='docs';let idb=null;const mem=new Map();const L={doc:new Map(),col:new Map()};
   const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -35,7 +35,7 @@
     const f=new File([data],filename,{type:data.type||'application/octet-stream'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}
     const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
-  window.claude={local:true,use:async n=>{if(n==='db')return db;if(n==='user')return user;if(n==='downloads')return downloads;throw new Error('not available')}};
+  window.__rt={local:true,use:async n=>{if(n==='db')return db;if(n==='user')return user;if(n==='downloads')return downloads;throw new Error('not available')}};
   // ----- backup / restore -----
   window.tsBackup=async()=>{await ready;const data={app:'tailor-shop-manager',v:1,at:new Date().toISOString(),docs:Object.fromEntries(mem)};
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const d=new Date();const n=`tailor-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
@@ -646,7 +646,7 @@ let db=null,assets=null,me=null,base='';
 let settings=null,customers=[],orders=[],loaded={s:0,c:0,o:0};
 let view={v:'dash',cid:null,oid:null,q:'',f:'open',oq:'',pick:false};
 let cur=null,editMode=false;
-const H=window.claude?.hot;
+const H=window.__rt?.hot;
 H?.snapshot?.(()=>({v:view.v,cid:view.cid,oid:view.oid,kid:view.kid}));
 
 // ---------- order model helpers ----------
@@ -681,11 +681,11 @@ const cg=c=>c?.g||'m';
 async function boot(){
   const timer=setTimeout(()=>{if(!loaded.s)app.innerHTML='<div class="card empty">ડેટા લોડ નથી થયો. પેજ ફરી ખોલો. (Private / Incognito મોડમાં ડેટા સચવાતો નથી.)</div>'},10000);
   try{
-    db=await window.claude?.use?.('db');
-    const u=await window.claude?.use?.('user');
+    db=await window.__rt?.use?.('db');
+    const u=await window.__rt?.use?.('user');
     if(!db||!u){clearTimeout(timer);app.innerHTML='<div class="card empty">આ બ્રાઉઝરમાં ડેટા સાચવી શકાતો નથી. Chrome માં ખોલો.</div>';return}
     me=await u.id();base='data/users/'+me;
-    window.claude.use('assets').then(a=>assets=a).catch(()=>{});
+    window.__rt.use('assets').then(a=>assets=a).catch(()=>{});
     db.doc(base+'/settings').onSnapshot(s=>{
       if(!s.exists){
         if(s.metadata?.fromCache||loaded.s)return;
@@ -1539,7 +1539,7 @@ PRESENTATION:
 // ---------- bottom sheet helper ----------
 function sheet(html,bind){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(sh);
   const close=()=>sh.remove();sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-x]'))close()});bind?.(sh,close);return {sh,close}}
-let dls=null;window.claude?.use?.('downloads').then(d=>dls=d).catch(()=>{});
+let dls=null;window.__rt?.use?.('downloads').then(d=>dls=d).catch(()=>{});
 async function saveImg(canvas,name){
   if(!dls){toast('અહીં ફોટો સેવ નથી થઈ શકતો — ફોટા પર આંગળી દબાવી રાખી સેવ કરો');return false}
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
