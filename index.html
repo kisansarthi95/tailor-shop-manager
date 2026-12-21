@@ -84,7 +84,7 @@ button{cursor:pointer}
 .stab i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--n100);font-size:12px}
 .stab b{min-width:22px;text-align:center;border-radius:999px;background:var(--n50);padding:1px 6px}
 .stab[aria-selected=true]{border-color:var(--act);color:var(--act);background:var(--act-t)}.stab[aria-selected=true] i{background:var(--act);color:#fff}
-.stab.st-ready[aria-selected=true]{border-color:var(--ok);color:var(--ok);background:var(--ok-t)}.stab.st-ready[aria-selected=true] i{background:var(--ok)}
+.stab.stab-ready[aria-selected=true]{border-color:var(--ok);color:var(--ok);background:var(--ok-t)}.stab.stab-ready[aria-selected=true] i{background:var(--ok)}
 .nxb{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;justify-content:center;border:0;border-radius:var(--r);background:var(--act);color:#fff;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;margin:8px 0}
 .nxb svg{width:20px;height:20px}.nxb.give{background:var(--ok)}.nxb:disabled{opacity:.5}
 .hist{margin-top:16px;border-top:1px solid var(--n100);padding-top:8px}.hist summary{font-weight:600;cursor:pointer;padding:8px 0;color:var(--act)}
@@ -115,6 +115,18 @@ button{cursor:pointer}
 .pcust{display:flex;align-items:center;gap:12px;background:var(--act-t);border-radius:var(--r);padding:8px 12px;margin:-4px 0 16px}
 .pcust .av{width:40px;height:40px;flex:none;background:var(--card)}.pcust .tx{min-width:0;display:grid}
 .pcust b{font-size:18px;color:var(--n900);line-height:1.3}.pcust span{font-size:12.5px;color:var(--n600)}.pcust span.paid{color:var(--ok);font-weight:600}
+.remc{background:var(--n50);border-radius:var(--r);padding:12px;margin-top:4px}
+.rchips{display:flex;flex-wrap:wrap;gap:8px}.rchips button{height:40px;border-radius:999px;border:1.5px solid var(--n300);background:var(--card);padding:0 14px;font-size:14px;font-weight:600;color:var(--n600)}
+.rchips button[aria-pressed=true]{border-color:var(--act);background:var(--act-t);color:var(--act)}
+.remd{border:1.5px solid color-mix(in srgb,var(--bad) 30%,transparent)}.remsoon{display:flex;gap:8px;align-items:center;margin:-4px 4px 16px}
+.otiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.otiles .tl b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.otiles .tl b small{font-size:13px;font-weight:600}
+.otiles .tl.warn{background:var(--semi-t);border-color:color-mix(in srgb,var(--semi) 45%,transparent)}.otiles .tl.warn b{color:var(--semi-d)}
+.otiles .tl.ok{background:var(--ok-t)}.otiles .tl.ok b{color:var(--ok)}
+.otiles .tl.need{background:var(--bad-t)}
+.ostrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px;background:var(--n50);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--n600)}.ostrip b{color:var(--n900)}
+.stab.cur{border-color:var(--act);color:var(--act);background:var(--act-t)}
+.lact.one{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -746,7 +758,7 @@ document.querySelectorAll('#nav [data-nav]').forEach(b=>b.onclick=()=>go(b.datas
 function render(){
   if(!settings?.garments)return;
   ({dash,home,orders:ordersView,customer,order,settings:settingsView,custEdit,karigars:karigarsView,karigar:karigarView,citem:citemView,wiz:wizView,dues:duesView}[view.v]||dash)();
-  const kar=view.v==='karigars'&&view.kt==='kar';
+  const kar=view.v==='karigars'&&view.kt==='kar'&&karOn();
   if(['dash','home','orders','karigars'].includes(view.v)){app.insertAdjacentHTML('beforeend',`<button type="button" class="fab" id="fab">${ico('plus')}${kar?'નવો કારીગર':'નવો ઓર્ડર'}</button>`);$('#fab').onclick=kar?()=>{$('#kform').hidden=false;$('#kform').scrollIntoView({block:'center'});$('#k_name').focus()}:()=>startWizard()}
   const nv={customer:'home',custEdit:'home',order:'orders',wiz:'orders',karigar:'karigars',citem:'settings',dues:'dash'}[view.v]||view.v;
   document.querySelectorAll('#nav [data-nav]').forEach(b=>b.dataset.nav===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -812,7 +824,8 @@ function dash(){
   const ready=orders.filter(o=>ost(o)==='ready');
   const pending=orders.reduce((s,o)=>s+bal(o),0),pendN=orders.filter(o=>bal(o)>0).length;
   const work=P.reduce((s,o)=>s+otot(o),0),got=orders.reduce((s,o)=>s+(o.pays||[]).filter(p=>inPer({date:p.date})).reduce((a,p)=>a+num(p.amt),0),0),pcs=P.reduce((s,o)=>s+pieces(o),0);
-  const remN=customers.filter(c=>c.remindOn&&c.remindOn<=t&&orders.some(o=>o.customerId===c.id&&bal(o)>0)).length;
+  const remL=customers.map(c=>({c,n:nextRem(c),d:custDueAmt(c.id)})).filter(r=>r.n&&r.n<=t).sort((a,b)=>a.n.localeCompare(b.n));const remN=remL.length;
+  const remSoon=customers.map(c=>({c,n:nextRem(c)})).filter(r=>r.n&&r.n>t&&r.n<=addD(t,7)).length;
   const attn=late.length+dueToday.length+remN;
   const allL=orders.flatMap(o=>linesOf(o).map(x=>({...x,o})));
   const now=new Date();const months=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const os=orders.filter(o=>(o.date||'').startsWith(k));
@@ -834,6 +847,9 @@ function dash(){
    <div class="hart" aria-hidden="true">${HERO_SVG}</div><div class="tape tb"></div></div>
   ${attn||pendN?`<div class="attn"><div><b>${attn} ઓર્ડર પર ધ્યાન આપો</b><span>મોડા: ${late.length} • આજે ડિલિવરી: ${dueToday.length}${remN?' • આજે યાદ કરાવવા: '+remN:''} • બાકી: ${rs(pending)}</span></div><button type="button" class="btn sec cmp" data-go="${remN&&!late.length?'dues':'f:late'}">જુઓ</button></div>`:''}
   
+  ${remN?`<div class="card remd"><div class="sh"><h2>${ico('clock','hi')}આજે યાદ કરાવવાના (${remN})</h2><button type="button" class="link" data-go="dues">બધા</button></div>
+   <div class="list" style="padding:0">${remL.slice(0,5).map(r=>`<div class="rw"><button class="it" type="button" data-rmc="${esc(r.c.id)}"><span>${av(r.c.name)}<span class="tx"><b class="nm">${esc(r.c.name)}</b><span class="mut nm">${r.n<t?'<span class="bal">'+esc(fmtD(r.n).slice(0,5))+' થી બાકી</span> • ':''}${esc(remLabel(r.c))}${lastPayDate(r.c.id)?' • છેલ્લે જમા '+esc(fmtD(lastPayDate(r.c.id)).slice(0,5)):''}</span></span></span><b class="ramt bal">${rs(r.d)}</b></button><button type="button" class="nxb give" data-rms="${esc(r.c.id)}" aria-label="યાદ મોકલો">${ico('chat')}<span>મોકલો</span></button></div>`).join('')}</div>
+   ${remN>5?`<p class="mut" style="margin:8px 0 0">બીજા ${remN-5} — “બધા” દબાવો</p>`:''}</div>`:remSoon?`<p class="mut remsoon">${ico('clock','in')} આવતા 7 દિવસમાં ${remSoon} ગ્રાહકને યાદ કરાવવાનું છે</p>`:''}
   <div class="stats">
    ${st('clock','var(--act)','આજની ડિલિવરી',dueToday.length,'આજે આપવાના','f:today')}
    ${st('alert','var(--bad)','મોડા ઓર્ડર',late.length,'તારીખ વીતી ગઈ','f:late',late.length?'red':'')}
@@ -845,7 +861,7 @@ function dash(){
    ${st('receipt','var(--act)','ઓર્ડર',P.length,perL[per],'f:all')}
    ${st('scissors','var(--semi)','કુલ કામ',rs(work),pcs+' નંગ')}
    ${st('down','var(--ok)','મળેલ રકમ',rs(got),'એડવાન્સ + ચુકવણી')}
-   ${st('needle','var(--semi)','કારીગર મજૂરી બાકી',rs(ld),(settings.karigars||[]).length+' કારીગર','karigars')}
+   ${karOn()?st('needle','var(--semi)','કારીગર મજૂરી બાકી',rs(ld),(settings.karigars||[]).length+' કારીગર','karigars'):st('check','var(--ok)','ડિલિવર થયા',orders.filter(o=>inPer(o)&&ost(o)==='done').length,perL[per])}
   </div>
   <div class="card"><div class="sh"><h2>${ico('cal','hi')}ડિલિવરી કેલેન્ડર</h2><span class="mut">આવતા 7 દિવસ</span></div>
    <div class="cal">${week.map(d=>`<button type="button" class="${d.today?'td':''} ${d.n?'has':''}" ${d.n?`data-go="d:${d.k}"`:''}><small>${d.wd}</small><b>${d.dt}</b><span>${d.n||'·'}</span></button>`).join('')}</div>
@@ -864,6 +880,9 @@ function dash(){
   function sec(h,l,e){return `<h3>${h} (${l.length})</h3><div class="card list">${l.length?l.map(orderRow).join(''):`<div class="empty">${e}</div>`}</div>`}
   $('#nor')&&($('#nor').onclick=()=>startWizard());
   app.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{view.per=b.dataset.per;dash()});
+  const remOpen=cid=>{const c=customers.find(x=>x.id===cid);if(!c)return;paySheet(c,custDueAmt(cid),orders.filter(o=>o.customerId===cid&&bal(o)>0).map(o=>'#'+(o.no||'')).join(', '))};
+  app.querySelectorAll('[data-rms]').forEach(b=>b.onclick=()=>remOpen(b.dataset.rms));
+  app.querySelectorAll('[data-rmc]').forEach(b=>b.onclick=()=>go('customer',{cid:b.dataset.rmc}));
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='home'||g==='karigars'||g==='dues')go(g);else if(g.startsWith('d:'))go('orders',{f:'all',fd:g.slice(2)});else go('orders',{f:g.slice(2),fd:''})});
   bindRows();
 }
@@ -1437,7 +1456,7 @@ function groupShow(g){
      ${thumbsView(g,l)}
      <div class="lmeta"><b>${rs(l.price)}</b>${cur.dueMode==='each'?` • ડિલિવરી ${esc(fmtD(l.due)||'—')}`:''}${l.kar?` • ${ico('needle','in')}${esc(karName(l.kar)||'—')}${num(l.labour)?' ('+rs(l.labour)+')':''}`:''}</div>
      ${l.note?`<div class="lnote">${ico('note','in')}${esc(l.note)}</div>`:''}
-     <div class="lact"><select data-kar="${g.id}:${l.id}" aria-label="કારીગર"><option value="">કામ સોંપો…</option><option value="self" ${l.kar==='self'?'selected':''}>પોતે (હું જાતે)</option>${(settings.karigars||[]).map(k=>`<option value="${esc(k.id)}" ${l.kar===k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select>${nx?`<button type="button" class="btn sec cmp" data-nx="${g.id}:${l.id}">${esc(STATUS[nx])} ${ico('arrow')}</button>`:''}</div></div>`}).join('')}
+     <div class="lact${karOn()?'':' one'}">${karOn()?'':'<!--'}<select data-kar="${g.id}:${l.id}" aria-label="કારીગર"><option value="">કામ સોંપો…</option><option value="self" ${l.kar==='self'?'selected':''}>પોતે (હું જાતે)</option>${(settings.karigars||[]).map(k=>`<option value="${esc(k.id)}" ${l.kar===k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select>${karOn()?'':'-->'}${nx?`<button type="button" class="btn sec cmp" data-nx="${g.id}:${l.id}">${esc(STATUS[nx])} ${ico('arrow')}</button>`:''}</div></div>`}).join('')}
   </div>`;
 }
 function orderShow(){
@@ -1450,7 +1469,15 @@ function orderShow(){
    ${L.length?`<div class="stg"><div class="sh" style="margin:16px 0 0"><span class="pill st-${esc(st)}">${esc(STATUS[st])}</span><span class="mut">${readyN} / ${L.length} તૈયાર</span></div>
    <div class="stepper">${SK.map((k,i)=>`<span class="${i<si?'dn':i===si?'on':''}" title="${esc(STATUS[k])}"></span>`).join('')}</div>
    ${SK[si+1]?`<button class="btn pri full big" type="button" id="nxa" style="margin-top:12px">આગળ: ${esc(STATUS[SK[si+1]])} ${ico('arrow')}</button>`:''}</div>`:''}
-   <div class="tiles t3" style="margin-top:16px">${tile('ઓર્ડર તારીખ',fmtD(cur.date)||'—')}${tile(cur.dueMode==='each'?'પહેલી ડિલિવરી':'ડિલિવરી',(fmtD(d)||'—')+(late?' • મોડું':''),late?'need':'')}${tile('કુલ નંગ',pieces(cur))}</div>
+   ${(()=>{const dd=d?Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;const st0=ost(cur);
+     const left=st0==='done'?['આપી દીધું','',''] :st0==='ready'?['તૈયાર છે','આપવાનું બાકી','ok']:dd===null?['—','તારીખ નથી','']:dd<0?[`${-dd} દિવસ`,'મોડું','need']:dd===0?['આજે','આપવાનું','warn']:[`${dd} દિવસ`,'બાકી',dd<=2?'warn':''];
+     const ks=[...new Set(linesOf(cur).map(x=>x.l.kar).filter(Boolean))].map(k=>k==='self'?'પોતે':(settings.karigars||[]).find(z=>z.id===k)?.name).filter(Boolean);
+     const sd=v=>v?fmtD(v).slice(0,6)+fmtD(v).slice(8):'—';
+     return `<div class="otiles"><div class="tl"><span>ઓર્ડર તારીખ</span><b>${esc(sd(cur.date))}</b></div>
+      <div class="tl ${late?'need':''}"><span>${cur.dueMode==='each'?'પહેલી ડિલિવરી':'ડિલિવરી'}</span><b>${esc(sd(d))}</b></div>
+      <div class="tl ${left[2]}"><span>${st0==='done'||st0==='ready'?'સ્થિતિ':'ડિલિવરીમાં'}</span><b>${esc(left[0])} <small>${esc(left[1])}</small></b></div>
+      ${karOn()?`<div class="tl"><span>કારીગર</span><b class="nm">${ks.length?esc(ks.join(', ')):'<small>સોંપ્યું નથી</small>'}</b></div>`:`<div class="tl ${bal(cur)?'':'ok'}"><span>બાકી રકમ</span><b class="${bal(cur)?'bal':''}">${bal(cur)?rs(bal(cur)):'ચૂકવેલ'}</b></div>`}</div>
+      <div class="ostrip"><span>કુલ નંગ <b>${pieces(cur)}</b></span><span>જોડ <b>${linesOf(cur).length}</b></span><span>કુલ <b>${rs(otot(cur))}</b></span>${bal(cur)?`<span>બાકી <b class="bal">${rs(bal(cur))}</b></span>`:'<span class="paid">ચૂકવેલ</span>'}</div>`})()}
    ${cur.notes?`<p class="mut" style="margin:12px 0 0">${ico('note','in')}${esc(cur.notes)}</p>`:''}
    ${st==='ready'&&digits(c.phone).length>=11?`<a class="btn wa big full" style="margin-top:12px" href="${esc(waHref(c.phone,MSG.ready(c,cur)))}" target="_blank" rel="noopener">${ico('chat')}“તૈયાર છે” ગ્રાહકને WhatsApp કરો</a>`:''}
    <div class="qgrid">${qtel(c.phone)}${qwa(c.phone,MSG.hi(c),'WhatsApp')}<button type="button" class="qt" id="oshare"><span class="qi">${ico('receipt')}</span>ઓર્ડર કાર્ડ</button>${bal(cur)?`<button type="button" class="qt semi" id="opay"><span class="qi">${ico('rupee')}</span>પેમેન્ટ QR</button>`:''}</div></div>
@@ -1611,10 +1638,25 @@ async function shareOrder(o,fresh){
   sh.querySelector('#s_img').onclick=()=>saveImg(cv,`order-${o.no||'card'}.png`);
 }
 // ---------- payment QR card ----------
+const karOn=()=>settings?.karOn!==false;
+const remCfg=()=>({on:true,every:7,...(settings.rem||{})});
+const addD=(d,n)=>{const x=new Date((d||today())+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+function custDueAmt(cid){return orders.filter(o=>o.customerId===cid).reduce((s,o)=>s+bal(o),0)}
+function lastPayDate(cid){const ds=orders.filter(o=>o.customerId===cid).flatMap(o=>(o.pays||[]).map(p=>p.date||''));return ds.sort().pop()||''}
+// next reminder date: manual date wins, else (last reminder / last payment / delivery date) + N days
+function nextRem(c){if(!c||c.remOff||custDueAmt(c.id)<=0)return '';if(c.remindOn)return c.remindOn;const R=remCfg();if(!R.on)return '';
+  const ev=num(c.remEvery)||num(R.every)||7;const dueOs=orders.filter(o=>o.customerId===c.id&&bal(o)>0);
+  const firstDue=dueOs.map(o=>odue(o)||o.date||'').filter(Boolean).sort()[0]||today();
+  const anchor=[c.remSent||'',lastPayDate(c.id),firstDue].sort().pop();return addD(anchor,ev)}
+const remLabel=c=>c.remOff?'યાદ બંધ':c.remindOn?'તારીખ: '+fmtD(c.remindOn).slice(0,5):`દર ${num(c.remEvery)||remCfg().every} દિવસે`;
+async function ensureUpi(){if(payCfg().upi)return true;
+  const r=await dlg('UPI થી પૈસા લેવા અને QR બનાવવા માટે તમારો UPI ID લખો (જેમ કે 98xxxxxx@ybl). એક જ વખત લખવાનો છે.',[{l:'સેવ કરો',v:true,cls:'pri'},{l:'પછી',v:false,cls:'ghost'}],{mode:'email',label:'UPI ID'});
+  const id=(r&&r.v&&r.val||'').trim();if(!id)return false;if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)){toast('UPI ID ખોટો છે — @ સાથે લખો');return false}
+  settings={...settings,bank:{...payCfg(),upi:id,payee:payCfg().payee||settings.shopName||''}};try{await saveSettings(settings);toast('UPI ID સેવ થયો');return true}catch(e){toast(e.message);return false}}
 const payCfg=()=>({upi:'',payee:'',bank:'',acc:'',ifsc:'',...(settings.bank||{})});
 const upiUrl=(amt,note)=>{const b=payCfg();return `upi://pay?pa=${encodeURIComponent(b.upi).replace(/%40/g,'@')}&pn=${encodeURIComponent(b.payee||shop())}&am=${num(amt).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note||shop())}`};
 async function payCard(c,amt,note){
-  await fontsReady();const W=1080,H=1560;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const b=payCfg();
+  await fontsReady();const m=paySummary(c);const hs=m.h.slice(0,4);const W=1080,H=1560+250+hs.length*52;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const b=payCfg();
   x.fillStyle='#fff';x.fillRect(0,0,W,H);cardHead(x,W,'');
   x.font=`700 28px ${FONT}`;const pn=fitText(x,b.payee||shop(),700),pw=x.measureText(pn).width+100;x.fillStyle='#16a34a';rrect(x,W/2-pw/2,250,pw,56,28);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(W/2-pw/2+32,278,16,0,7);x.fill();tick(x,W/2-pw/2+32,278,16,'#16a34a');x.textAlign='center';x.fillText(pn,W/2+18,288);
   x.fillStyle='#4b5563';x.font=`500 34px ${FONT}`;x.fillText('સ્કેન કરીને ચૂકવો',W/2,372);
@@ -1627,13 +1669,18 @@ async function payCard(c,amt,note){
   y+=56;x.fillStyle='#4b5563';x.font=`500 30px ${FONT}`;x.fillText(fitText(x,`${c.name||''}${note?'  •  '+note:''}`,W-120),W/2,y);
   y+=60;x.fillStyle='#4b5563';x.font=`500 28px ${FONT}`;x.fillText('GPay • PhonePe • Paytm • કોઈ પણ UPI એપ',W/2,y);
   if(b.acc){y+=56;x.font=`500 26px ${FONT}`;x.fillText(fitText(x,`${b.bank||'બેંક'} • A/c ${b.acc}${b.ifsc?' • IFSC '+b.ifsc:''}`,W-120),W/2,y)}
+  // account summary
+  y+=56;const bx=80,bw=W-160,bh=200+(hs.length?30+hs.length*52:0);x.fillStyle='#f6f7f9';rrect(x,bx,y,bw,bh,28);x.fill();
+  x.textAlign='left';x.fillStyle='#111827';x.font=`700 34px ${FONT}`;x.fillText('હિસાબ',bx+40,y+60);
+  const col=[['કુલ બિલ',rs(m.bill),'#111827'],[`જમા${m.h.length?' ('+m.h.length+' વખત)':''}`,rs(m.paid),'#15803d'],['બાકી',rs(m.due),'#c62828']];
+  col.forEach((k,i)=>{const cx=bx+40+i*(bw-80)/3;x.fillStyle='#4b5563';x.font=`500 26px ${FONT}`;x.fillText(fitText(x,k[0],(bw-80)/3-12),cx,y+112);x.fillStyle=k[2];x.font=`800 40px ${FONT}`;x.fillText(k[1],cx,y+162)});
+  hs.forEach((p,i)=>{const yy=y+236+i*52;x.fillStyle='#4b5563';x.font=`500 26px ${FONT}`;x.fillText(fmtD(p.date),bx+40,yy);x.textAlign='right';x.fillStyle='#15803d';x.font=`700 28px ${FONT}`;x.fillText('+'+rs(p.amt),bx+bw-40,yy);x.textAlign='left'});
   x.textAlign='left';return cv;
 }
-const payText=(c,amt,note)=>{const b=payCfg();return `નમસ્તે ${c.name||''},\n${shop()} — ${note?note+' — ':''}બાકી રકમ ${rs(amt)} છે.\nઅનુકૂળતાએ ચૂકવશો 🙏\n\nUPI: ${b.upi}${b.payee?'\nનામ: '+b.payee:''}${b.acc?`\nબેંક: ${b.bank||''}\nA/c: ${b.acc}${b.ifsc?'\nIFSC: '+b.ifsc:''}`:''}${settings.phone?'\n📞 '+settings.phone:''}`};
+function paySummary(c){const m=custMoney(c.id);const h=payHistory(c.id).filter(p=>p.os.length);return {...m,h}}
+const payText=(c,amt,note)=>{const b=payCfg();const m=paySummary(c);return `નમસ્તે ${c.name||''},\n${shop()} — તમારો હિસાબ${note?' ('+note+')':''}:\n\nકુલ બિલ: ${rs(m.bill)}\nઅત્યાર સુધી જમા: ${rs(m.paid)}${m.h.length?` (${m.h.length} વખત)`:''}${m.h.slice(0,5).map(p=>`\n  • ${fmtD(p.date)} — ${rs(p.amt)}`).join('')}\n*બાકી: ${rs(m.due)}*${num(amt)&&num(amt)!==m.due?`\nઆ વખતે ચૂકવવાના: ${rs(amt)}`:''}\n\nઅનુકૂળતાએ ચૂકવશો.\n\nUPI: ${b.upi}${b.payee?'\nનામ: '+b.payee:''}${b.acc?`\nબેંક: ${b.bank||''}\nA/c: ${b.acc}${b.ifsc?'\nIFSC: '+b.ifsc:''}`:''}${settings.phone?'\n📞 '+settings.phone:''}`};
 async function paySheet(c,amt,note){
-  if(!payCfg().upi){const r=await dlg('QR બનાવવા માટે તમારો UPI ID લખો (જેમ કે 98xxxxxx@ybl). એક જ વખત લખવાનો છે.',[{l:'સેવ કરો',v:true,cls:'pri'},{l:'રદ',v:false,cls:'ghost'}],{mode:'email',label:'UPI ID'});
-    const id=(r&&r.v&&r.val||'').trim();if(!id)return;if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)){toast('UPI ID ખોટો છે — @ સાથે લખો');return}
-    settings={...settings,bank:{...payCfg(),upi:id,payee:payCfg().payee||settings.shopName||''}};try{await saveSettings(settings)}catch(e){toast(e.message);return}}
+  if(!await ensureUpi())return;
   let a=num(amt);
   const {sh}=sheet(`<div class="sh"><h2>પેમેન્ટ QR</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
    <label class="f">રકમ (₹)<input id="p_amt" inputmode="decimal" value="${a}"></label>
@@ -1641,12 +1688,24 @@ async function paySheet(c,amt,note){
    <p class="mut" style="text-align:center;margin:0 0 12px">ગ્રાહક પાસે હોય તો આ સ્ક્રીન પરથી જ સ્કેન કરાવો</p>
    <div class="sacts"><button type="button" class="btn wa big full" id="s_img">${ico('chat')}QR કાર્ડ WhatsApp માં શેર કરો</button>
    ${digits(c.phone).length>=11?`<a class="btn sec big full" id="s_txt" target="_blank" rel="noopener" href="#">${ico('chat')}યાદ કરાવતો મેસેજ મોકલો</a>`:''}
-   <label class="f" style="margin:8px 0 0">ફરી યાદ કરાવવાની તારીખ<input type="date" id="p_rem" value="${esc(c.remindOn||'')}"></label>
+   <div class="remc"><div class="sh" style="margin:0 0 8px"><b>${ico('clock','in')} ફરી યાદ કરાવવું</b><span class="mut" id="r_next"></span></div>
+    <div class="rchips">${[['auto','ઓટો'],['3','3 દિવસે'],['7','7 દિવસે'],['15','15 દિવસે'],['off','બંધ']].map(([k,l])=>`<button type="button" data-rm="${k}">${l}</button>`).join('')}</div>
+    <label class="f" style="margin:8px 0 0">અથવા તારીખ પસંદ કરો<input type="date" id="p_rem" value="${esc(c.remindOn||'')}"></label></div>
    <button type="button" class="btn ghost full" data-x>બંધ કરો</button></div>`);
   let cv=null;const draw=async()=>{cv=await payCard(c,a,note);const im=document.createElement('img');im.src=cv.toDataURL('image/png');im.alt='પેમેન્ટ QR';sh.querySelector('#cardbox').replaceChildren(im);const t=sh.querySelector('#s_txt');if(t)t.href=waHref(c.phone,payText(c,a,note))};
   draw();let dt;sh.querySelector('#p_amt').oninput=e=>{a=num(e.target.value);clearTimeout(dt);dt=setTimeout(draw,400)};
   sh.querySelector('#s_img').onclick=()=>cv&&saveImg(cv,`payment-${a}.png`);
-  sh.querySelector('#p_rem').onchange=async e=>{c.remindOn=e.target.value;try{await db.doc(base+'/lists/customers/'+c.id).update({remindOn:c.remindOn});toast(c.remindOn?'યાદ કરાવવાની તારીખ સેવ થઈ':'તારીખ કાઢી')}catch(err){toast(err.message)}};
+  const remPaint=()=>{const k=c.remOff?'off':c.remindOn?'date':(c.remEvery?String(c.remEvery):'auto');sh.querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===k));
+    const n=nextRem(c);sh.querySelector('#r_next').textContent=c.remOff?'બંધ છે':n?'આગલી યાદ: '+fmtD(n).slice(0,5):(remCfg().on?'':'ઓટો બંધ છે');
+    sh.querySelector('[data-rm=auto]').textContent=`ઓટો (${remCfg().every} દિવસે)`};
+  const remSave=async up=>{Object.assign(c,up);remPaint();try{await db.doc(base+'/lists/customers/'+c.id).update(up)}catch(err){toast(err.message)}};
+  remPaint();
+  sh.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;sh.querySelector('#p_rem').value='';
+    remSave(k==='off'?{remOff:true,remindOn:'',remEvery:''}:k==='auto'?{remOff:false,remindOn:'',remEvery:''}:{remOff:false,remindOn:'',remEvery:num(k)});toast(k==='off'?'આ ગ્રાહકની યાદ બંધ':'યાદ સેટ થઈ')});
+  sh.querySelector('#p_rem').onchange=e=>{remSave({remindOn:e.target.value,remOff:false});toast(e.target.value?'યાદ કરાવવાની તારીખ સેવ થઈ':'તારીખ કાઢી')};
+  // after sending, the next reminder moves forward automatically
+  const sent=()=>{if(custDueAmt(c.id)>0)remSave({remSent:today(),remindOn:''})};
+  sh.querySelector('#s_img').addEventListener('click',sent);sh.querySelector('#s_txt')?.addEventListener('click',sent);
 }
 function readySheet(c,o){
   sheet(`<div class="sh"><h2>કપડાં તૈયાર છે</h2><button type="button" class="icon" data-x aria-label="બંધ કરો">${ico('x')}</button></div>
@@ -1658,15 +1717,16 @@ function readySheet(c,o){
 // ---------- dues (ઉઘરાણી) ----------
 function duesView(){
   const t=today();const by={};orders.forEach(o=>{const b=bal(o);if(b>0){(by[o.customerId]=by[o.customerId]||{amt:0,os:[]}).amt+=b;by[o.customerId].os.push(o)}});
-  const rows=Object.entries(by).map(([cid,v])=>({c:customers.find(x=>x.id===cid)||{id:cid,name:'—'},...v})).sort((a,b)=>{const ra=a.c.remindOn&&a.c.remindOn<=t,rb=b.c.remindOn&&b.c.remindOn<=t;return (rb-ra)||b.amt-a.amt});
+  const rows=Object.entries(by).map(([cid,v])=>({c:customers.find(x=>x.id===cid)||{id:cid,name:'—'},...v})).sort((a,b)=>{const na=nextRem(a.c)||'9',nb=nextRem(b.c)||'9';return na.localeCompare(nb)||b.amt-a.amt});
   const tot=rows.reduce((s,r)=>s+r.amt,0);
   app.innerHTML=`<button class="back" type="button" id="bk">${ico('back')}ડેશબોર્ડ</button>
   <div class="ph1"><h1>બાકી ઉઘરાણી</h1><p>${rows.length} ગ્રાહક • કુલ <b class="bal">${rs(tot)}</b></p></div>
   ${payCfg().upi?'':`<div class="attn"><div><b>UPI ID ઉમેરો</b><span>પેમેન્ટ QR બનાવવા માટે સેટિંગ્સમાં UPI લખો</span></div><button type="button" class="btn sec cmp" id="toBank">ઉમેરો</button></div>`}
-  <div class="card list">${rows.length?rows.map(r=>{const due=r.c.remindOn&&r.c.remindOn<=t;return `<div class="rw sb ${due?'sb-late':'sb-new'}"><button class="it" type="button" data-dc="${esc(r.c.id)}"><span>${av(r.c.name)}<span class="tx"><span class="l1"><b class="nm">${esc(r.c.name)}</b>${due?'<span class="pill st-new">આજે યાદ કરાવો</span>':''}</span><span class="mut nm">${r.os.length} ઓર્ડર • ${r.os.map(o=>'#'+(o.no||'')).join(', ')}${r.c.remindOn&&!due?' • યાદ: '+esc(fmtD(r.c.remindOn).slice(0,5)):''}</span></span></span><b class="ramt bal">${rs(r.amt)}</b></button></div>`}).join(''):'<div class="empty">કોઈ બાકી રકમ નથી</div>'}</div>`;
+  <div class="card list">${rows.length?rows.map(r=>{const nr=nextRem(r.c),due=nr&&nr<=t;return `<div class="rw sb ${due?'sb-late':'sb-new'}"><button class="it" type="button" data-dc="${esc(r.c.id)}"><span>${av(r.c.name)}<span class="tx"><span class="l1"><b class="nm">${esc(r.c.name)}</b>${due?'<span class="pill st-new">આજે યાદ કરાવો</span>':''}</span><span class="mut nm">${r.os.length} ઓર્ડર • ${r.os.map(o=>'#'+(o.no||'')).join(', ')}</span><span class="mut nm">${ico('clock','in')} ${nr&&!due?'યાદ: '+esc(fmtD(nr).slice(0,5))+' • ':''}${esc(remLabel(r.c))}</span></span></span><b class="ramt bal">${rs(r.amt)}</b></button>${due?`<button type="button" class="nxb give" data-rms="${esc(r.c.id)}" aria-label="યાદ મોકલો">${ico('chat')}<span>મોકલો</span></button>`:''}</div>`}).join(''):'<div class="empty">કોઈ બાકી રકમ નથી</div>'}</div>`;
   $('#bk').onclick=()=>go('dash');$('#toBank')&&($('#toBank').onclick=()=>{view.sb='bank';go('settings')});
   app.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.c.id===b.dataset.pay);paySheet(r.c,r.amt,r.os.map(o=>'#'+(o.no||'')).join(', '))});
   app.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go('customer',{cid:b.dataset.dc}));
+  app.querySelectorAll('[data-rms]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.c.id===b.dataset.rms);paySheet(r.c,r.amt,r.os.map(o=>'#'+(o.no||'')).join(', '))});
 }
 // ---------- PAYMENTS: money is tracked per pair (l.pd) so part-payments and part-deliveries stay exact ----------
 const PMODE={credit:'એડવાન્સ',cash:'રોકડ',upi:'UPI',card:'કાર્ડ',other:'બીજું'};
@@ -1751,7 +1811,7 @@ function takePayment(cid,preOid){
     ok.disabled=num(modes.credit)>cred||(!got&&!(sh.querySelector('#p_dlv').checked&&sel.size))};
   if(cred>0&&dueSel()>0)modes.credit='';modes.cash='';fill();drawList();drawModes();sum();
   sh.querySelector('#p_dlv').onchange=e=>{deliver=e.target.checked;sum()};
-  sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k in modes){if(Object.keys(modes).length>1)delete modes[k]}else{const rest=Math.max(0,dueSel()-totalIn());modes[k]=k==='credit'?String(Math.min(cred,rest)||''):(rest?String(rest):'')}touched=true;drawModes();sum()});
+  sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const k=b.dataset.m;if(k==='upi'&&!(k in modes)&&!payCfg().upi&&!await ensureUpi())return;if(k in modes){if(Object.keys(modes).length>1)delete modes[k]}else{const rest=Math.max(0,dueSel()-totalIn());modes[k]=k==='credit'?String(Math.min(cred,rest)||''):(rest?String(rest):'')}touched=true;drawModes();sum()});
   sh.querySelector('#p_ok').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
     try{const r=await applyPayment(cid,sel,Object.fromEntries(Object.entries(modes).filter(([,v])=>num(v)>0)),sh.querySelector('#p_dlv').checked,extra);
       close();toast(r.back?`જમા થયા • ${rs(r.back)} છૂટા પાછા આપો`:r.kept?`જમા થયા • ${rs(r.kept)} એડવાન્સમાં`:(r.total?rs(r.total)+' જમા થયા':'જોડ ડિલિવર થઈ'));rerender(render)}catch(err){toast('સેવ ન થયું: '+err.message);b.disabled=false}};
@@ -1765,8 +1825,8 @@ function workView(){
   const L=all.filter(x=>x.st===ws).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   const kn=k=>k==='self'?'પોતે':(settings.karigars||[]).find(z=>z.id===k)?.name||'';
   const nx=SK[SK.indexOf(ws)+1];
-  return `<div class="stabs" role="tablist">${stages.map((k,i)=>`<button type="button" role="tab" class="stab st-${k}" data-ws="${k}" aria-selected="${k===ws}"><i>${i+1}</i><span>${k==='ready'?'તૈયાર — આપવાનું':esc(STATUS[k])}</span><b>${cnt(k)}</b></button>`).join('')}</div>
-  <div class="card list">${L.length?L.map(x=>{const c=custOf(x.o),late=x.due&&x.due<today();return `<div class="rw sb sb-${late?'late':ws}"><button class="it" type="button" data-wo="${esc(x.o.id)}"><span>${groupPic(x.g)}<span class="tx"><b class="nm">${esc(x.g.name)}${x.g.lines.length>1?' — '+(x.i+1):''}</b><span class="meta">${tagChip(x.l.tag)}</span><span class="mut nm">${esc(c.name||'—')}${kn(x.l.kar)?' • '+ico('user','in')+esc(kn(x.l.kar)):''}</span><span class="mut nm">${late?'<span class="bal">મોડું</span> • ':''}ડિલિવરી ${esc(fmtD(x.due).slice(0,5)||'—')}</span></span></span></button>${ws==='ready'?`<button type="button" class="nxb give" data-give="${esc(x.o.customerId)}|${esc(x.o.id)}" aria-label="ગ્રાહકને આપો">${ico('rupee')}<span>આપો</span></button>`:`<button type="button" class="nxb" data-wn="${esc(x.o.id)}|${esc(x.l.id)}" aria-label="${esc(STATUS[nx])} માં મોકલો">${ico('arrow')}<span>${esc(STATUS[nx].split(' ')[0])}</span></button>`}</div>`}).join(''):`<div class="empty">${ws==='ready'?'આપવાનું કંઈ બાકી નથી':'આ સ્ટેજમાં કોઈ જોડ નથી'}</div>`}</div>`;
+  return `<div class="stabs" role="tablist">${stages.map((k,i)=>`<button type="button" role="tab" class="stab stab-${k}" data-ws="${k}" aria-selected="${k===ws}"><i>${i+1}</i><span>${k==='ready'?'તૈયાર — આપવાનું':esc(STATUS[k])}</span><b>${cnt(k)}</b></button>`).join('')}</div>
+  <div class="card list">${L.length?L.map(x=>{const c=custOf(x.o),late=x.due&&x.due<today();return `<div class="rw sb sb-${late?'late':ws}"><button class="it" type="button" data-wo="${esc(x.o.id)}"><span>${groupPic(x.g)}<span class="tx"><b class="nm">${esc(x.g.name)}${x.g.lines.length>1?' — '+(x.i+1):''}</b><span class="meta">${tagChip(x.l.tag)}</span><span class="mut nm">${esc(c.name||'—')}${karOn()&&kn(x.l.kar)?' • '+ico('user','in')+esc(kn(x.l.kar)):''}</span><span class="mut nm">${late?'<span class="bal">મોડું</span> • ':''}ડિલિવરી ${esc(fmtD(x.due).slice(0,5)||'—')}</span></span></span></button>${ws==='ready'?`<button type="button" class="nxb give" data-give="${esc(x.o.customerId)}|${esc(x.o.id)}" aria-label="ગ્રાહકને આપો">${ico('rupee')}<span>આપો</span></button>`:`<button type="button" class="nxb" data-wn="${esc(x.o.id)}|${esc(x.l.id)}" aria-label="${esc(STATUS[nx])} માં મોકલો">${ico('arrow')}<span>${esc(STATUS[nx].split(' ')[0])}</span></button>`}</div>`}).join(''):`<div class="empty">${ws==='ready'?'આપવાનું કંઈ બાકી નથી':'આ સ્ટેજમાં કોઈ જોડ નથી'}</div>`}</div>`;
 }
 
 // ---------- KARIGAR ----------
@@ -1774,10 +1834,10 @@ function karWork(kid){return orders.flatMap(o=>linesOf(o).filter(x=>x.l.kar===ki
 async function saveSettings(ns){settings=ns;await db.doc(base+'/settings').set(JSON.parse(JSON.stringify(ns)))}
 function karigarsView(){
   const ks=settings.karigars||[];
-  const kt=view.kt||'work';
+  if(!karOn())view.kt='work';const kt=view.kt||'work';
   app.innerHTML=`<div class="ph1"><h1>કામગીરી</h1></div>
-  <div class="seg big2" role="tablist"><label><input type="radio" name="kt" value="work" ${kt==='work'?'checked':''}><span>${ico('scissors','in')}કામગીરી</span></label><label><input type="radio" name="kt" value="kar" ${kt==='kar'?'checked':''}><span>${ico('user','in')}કારીગર</span></label></div>
-  <div style="height:16px"></div>
+  ${karOn()?'':'<!--'}<div class="seg big2" role="tablist"><label><input type="radio" name="kt" value="work" ${kt==='work'?'checked':''}><span>${ico('scissors','in')}કામગીરી</span></label><label><input type="radio" name="kt" value="kar" ${kt==='kar'?'checked':''}><span>${ico('user','in')}કારીગર</span></label></div>
+  ${karOn()?'':'-->'}<div style="height:16px"></div>
   ${kt==='work'?`<p class="mut" style="margin:0 0 12px">દરેક જોડ કયા સ્ટેજમાં છે. કામ પૂરું થાય એટલે જમણું બટન દબાવો.</p>${workView()}`:`
   <div class="card" id="kform" hidden><h2>નવો કારીગર</h2>
    <div class="g2"><label class="f">નામ *<input id="k_name"></label><label class="f">મોબાઇલ<input id="k_phone" inputmode="tel"></label><label class="f">કામ (જેમ કે કટિંગ, લેડીઝ)<input id="k_skill"></label></div>
@@ -1786,7 +1846,8 @@ function karigarsView(){
     return `<div class="rw"><button class="it" type="button" data-k="${esc(k.id)}"><span>${av(k.name)}<span class="tx"><b class="nm">${esc(k.name)}</b><span class="mut nm">${esc(k.skill||'કારીગર')} • ચાલુ કામ: ${act}</span>${due?`<span class="meta"><span class="bal">મજૂરી બાકી ${rs(due)}</span></span>`:''}</span></span></button></div>`}).join(''):'<div class="empty">હજુ કોઈ કારીગર નથી. નીચે “નવો કારીગર” દબાવો.</div>'}</div>
   <p class="mut">ઓર્ડરમાં દરેક જોડ પર “કામ સોંપો” થી કારીગરને અથવા પોતાને કામ આપો. જોડ “તૈયાર” થાય એટલે કારીગરની મજૂરી અહીં બાકીમાં દેખાશે.</p>`}`;
   app.querySelectorAll('input[name=kt]').forEach(r=>r.onchange=()=>{view.kt=r.value;render()});
-  app.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{view.ws2=b.dataset.ws;render()});
+  app.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{view.ws2=b.dataset.ws;view.wsc=1;render()});
+  {const sel=app.querySelector('.stab[aria-selected=true]'),bar=app.querySelector('.stabs');if(sel&&bar){const x=sel.offsetLeft-(bar.clientWidth-sel.offsetWidth)/2;bar.scrollTo({left:Math.max(0,x),behavior:view.wsc?'smooth':'auto'});view.wsc=0}}
   app.querySelectorAll('[data-wo]').forEach(b=>b.onclick=()=>openOrder(b.dataset.wo));
   app.querySelectorAll('[data-give]').forEach(b=>b.onclick=()=>{const [cid,oid]=b.dataset.give.split('|');takePayment(cid,oid)});
   app.querySelectorAll('[data-wn]').forEach(b=>b.onclick=async()=>{const [oid,lid]=b.dataset.wn.split('|');const o=orders.find(z=>z.id===oid);if(!o)return;const was=ost(o);const l=linesOf(o).find(x=>x.l.id===lid)?.l;if(!l)return;
@@ -1851,6 +1912,14 @@ function settingsView(){
    <label class="tick sm" style="margin:0 0 12px"><input type="checkbox" id="t_ini" ${tagCfg().ini?'checked':''}><span>ગ્રાહકના નામના 2 અક્ષર આગળ લગાવો</span></label>
    <div class="tagdemo">ઉદાહરણ: <b id="t_demo"></b></div>
    <p class="mut" style="margin:8px 0 0">${tagCfg().mode==='run'?'દરેક નવા ઓર્ડરને આગળનો નંબર મળશે.':'તારીખ-મહિનો-વર્ષ, પછી એ દિવસનો ઓર્ડર નંબર.'} “/1, /2” = એ ઓર્ડરની જોડ નંબર. ઓર્ડર લિસ્ટમાં આ નંબરથી શોધી શકાય.</p></div>
+  <div class="card" id="karc"><h2>${ico('user','hi')}કારીગર</h2>
+   ${segH('k_on',[['1','કારીગર રાખું છું'],['0','હું એકલો જ']],karOn()?'1':'0')}
+   <p class="mut" style="margin:12px 0 0">“હું એકલો જ” પસંદ કરો તો કારીગરનું ટેબ, કામ સોંપવાનું અને મજૂરીનો હિસાબ છુપાઈ જશે. કામગીરી (સ્ટેજ) ચાલુ રહેશે. ગમે ત્યારે પાછું ચાલુ કરી શકો.</p></div>
+  <div class="card" id="remc"><h2>${ico('clock','hi')}ઓટો રિમાઇન્ડર (બાકી પૈસા)</h2>
+   ${segH('r_on',[['1','ચાલુ'],['0','બંધ']],remCfg().on?'1':'0')}
+   <div class="f" style="margin:16px 0 8px">કેટલા દિવસે યાદ કરાવવું?</div>
+   <div class="rchips">${[3,5,7,10,15,30].map(n=>`<button type="button" data-re="${n}" aria-pressed="${remCfg().every===n}">${n} દિવસે</button>`).join('')}</div>
+   <p class="mut" style="margin:12px 0 0">ડિલિવરી તારીખ પછી બાકી પૈસા હોય તો ડેશબોર્ડમાં “આજે યાદ કરાવવાના” માં ગ્રાહક આપમેળે આવશે. યાદ મોકલો અથવા પૈસા આવે એટલે ફરી એટલા દિવસ પછી આવશે. કોઈ ગ્રાહક માટે અલગ દિવસ કે તારીખ જોઈએ તો તેના QR માં બદલો.</p></div>
   <div class="card" id="bankc"><h2>${ico('rupee','hi')}બેંક / UPI વિગત (પેમેન્ટ QR માટે)</h2>
    <label class="f">UPI ID *<input id="b_upi" value="${esc(payCfg().upi)}" placeholder="જેમ કે 9876543210@upi" autocomplete="off" inputmode="email"></label>
    <label class="f">ખાતાધારકનું નામ<input id="b_payee" value="${esc(payCfg().payee)}" placeholder="${esc(shop())}"></label>
@@ -1872,6 +1941,9 @@ function settingsView(){
     settings={...settings,tag:t};tdemo();autosave(()=>saveSettings(settings))};
   $('#tagc').addEventListener('change',e=>{tsave();if(e.target.name==='t_mode'){keep();rerender(settingsView)}});
   $('#tagc').addEventListener('input',e=>{if(e.target.type!=='radio')tsave()});
+  app.querySelectorAll('input[name=k_on]').forEach(r=>r.onchange=()=>{settings={...settings,karOn:r.value==='1'};autosave(()=>saveSettings(settings))});
+  app.querySelectorAll('input[name=r_on]').forEach(r=>r.onchange=()=>{settings={...settings,rem:{...remCfg(),on:r.value==='1'}};autosave(()=>saveSettings(settings))});
+  app.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{settings={...settings,rem:{...remCfg(),every:num(b.dataset.re)}};app.querySelectorAll('[data-re]').forEach(x=>x.setAttribute('aria-pressed',x===b));autosave(()=>saveSettings(settings))});
   $('#bankc').addEventListener('input',()=>{settings={...settings,bank:{upi:$('#b_upi').value.trim(),payee:$('#b_payee').value.trim(),bank:$('#b_bank').value.trim(),acc:$('#b_acc').value.trim(),ifsc:$('#b_ifsc').value.trim().toUpperCase()}};autosave(()=>saveSettings(settings))});
   $('#b_test').onclick=async()=>{await flushPend();paySheet({name:'નમૂનો',phone:''},100,'ટેસ્ટ')};
   if(view.sb==='bank'){view.sb='';$('#bankc').scrollIntoView({block:'start'});$('#b_upi').focus()}
