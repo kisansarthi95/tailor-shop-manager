@@ -1544,7 +1544,7 @@ function studioHTML(c,gl){
     <li><span><b>Copy AI Prompt</b> દબાવો.</span></li>
     <li><span><b>Open ChatGPT</b> દબાવો (એપ અથવા નવું ટેબ ખૂલશે).</span></li>
     <li><span>ChatGPT માં prompt <b>Paste</b> કરો.</span></li>
-    <li><span>આ જોડના <b>કાપડના ફોટા</b> ChatGPT માં prompt માં લખેલા ક્રમમાં અપલોડ કરો. (ફોટા ફોનમાં ન હોય તો ઉપર ફોટો દબાવી ખોલો અને Save કરો.)</span></li>
+    <li><span>આ જોડના <b>કાપડના ફોટા</b> ChatGPT માં અપલોડ કરો — કોઈ પણ ક્રમમાં ચાલે, કારણ કે દરેક ફોટા પર કપડાનું નામ લખેલું છે. ફોટા ફોનમાં ન હોય તો નીચેનું બટન દબાવો.<button type="button" class="btn sec cmp" id="sdl" style="margin-top:8px">${ico('down')}આ જોડના ફોટા ડાઉનલોડ કરો</button></span></li>
     <li><span>ChatGPT ને realistic full-outfit image બનાવવા કહો અને મોકલો.</span></li>
     <li><span>બનેલી ઇમેજ ફોનમાં <b>Download</b> કરો અને નીચે અપલોડ કરો.</span></li></ol>
    <label class="btn sec full">${ico('upload')}ChatGPT ઇમેજ અપલોડ કરો<input type="file" accept="image/*" id="dup" hidden></label>
@@ -1563,6 +1563,7 @@ function bindStudio(c){
   $('#dup').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#studio').classList.add('busy');toast('ઇમેજ અપલોડ થાય છે…');
     try{const img=await storePhoto(f);const [gid,lid]=view.ail.split(':');const g=findG(gid);const i=g?.lines.findIndex(x=>x.id===lid);
       cur.designs=cur.designs||[];cur.designs.unshift({id:uid(),img,date:today(),prompt:$('#pr').value,label:g?g.name+(g.lines.length>1?' જોડ '+(i+1):''):'',created:Date.now()});await flushOrder();rerender(order);toast('ડિઝાઇન સેવ થઈ');$('#studio').scrollIntoView({block:'start'})}catch(err){toast('અપલોડ ન થયું: '+err.message);$('#studio').classList.remove('busy')}};
+  $('#sdl')&&($('#sdl').onclick=()=>{const [gid,lid]=(view.ail||'').split(':');const g=findG(gid);const l=g?.lines.find(x=>x.id===lid);if(!g||!l)return;if(!g.parts.some(p=>(l.photos?.[p]||[]).length)){toast('આ જોડમાં કાપડનો ફોટો નથી');return}downloadPhotos(cur,g,l)});
   $('#cp').onclick=async()=>{const t=$('#pr').value;try{await navigator.clipboard.writeText(t);toast('Prompt copy થયો')}catch{const p=$('#pr');p.removeAttribute('readonly');p.focus();p.select();p.setAttribute('readonly','');toast('ટેક્સ્ટ સિલેક્ટ થયું — Copy દબાવો')}};
 }
 function updatePrompt(){
@@ -1572,14 +1573,16 @@ function updatePrompt(){
   const who={m:"men's",f:"women's",b:"boy's",g:"girl's"}[wh],model={m:'a neutral adult male model',f:'a neutral adult female model',b:'a young boy model of a matching age',g:'a young girl model of a matching age'}[wh];
   const vals=(g.same||g.lines.length===1)?g.meas:(l.meas||{});
   const en=p=>G(p)?.en||gName(p);
-  let pn=0;const fab=g.parts.map(p=>{const arr=l.photos?.[p]||[];const s=pn+1;pn+=arr.length;return arr.length?`- Photo${arr.length>1?'s':''} ${s}${arr.length>1?'–'+pn:''}: fabric for the ${en(p).toUpperCase()}${arr.some(x=>x.note)?' ('+arr.map(x=>x.note).filter(Boolean).join(', ')+')':''}. Use this exact fabric for the ${en(p)}.`:`- No photo for the ${en(p)} fabric — use a plain neutral fabric.`}).join('\n');
+  const pn=g.parts.reduce((n,p)=>n+(l.photos?.[p]||[]).length,0);
+  const fab=g.parts.map(p=>{const arr=l.photos?.[p]||[];const lab=en(p).toUpperCase();const nt=arr.map(x=>x.note).filter(Boolean).join(', ');
+    return arr.length?`- Photo${arr.length>1?'s':''} labelled "${lab}": fabric for the ${en(p)}${nt?' ('+nt+')':''}. Use this exact fabric for the ${en(p)} only.`:`- No photo for the ${en(p)} fabric — use a plain neutral fabric that suits the outfit.`}).join('\n');
   const des=g.parts.filter(p=>PREF[p]&&g.pref?.[p]).map(p=>`${en(p).toUpperCase()} DESIGN:\n`+Object.entries(PREF[p]).map(([k,[lab]])=>`- ${lab}: ${g.pref[p][k]}`).join('\n')).join('\n\n');
   const ms=g.parts.map(p=>{const f=(g.fields[p]||[]).filter(f=>String(vals?.[p]?.[f.id]??'').trim());return `${en(p)}:\n`+(f.map(f=>`- ${f.name.replace(/\s*\([^)]*\)/,'')}: ${vals[p][f.id]} ${f.unit==='cm'?'cm':'inches'}`).join('\n')||'- (not recorded)')}).join('\n');
   const v=cur.views||{};const views=[v.front&&'front view',v.back&&'back view',v.side&&'side view'].filter(Boolean);
   const extra=[l.note,cur.extra].filter(x=>String(x||'').trim()).join('\n');
   const t=`Create a realistic, high-quality image of a ${who} ${g.parts.map(en).join(' and ')} outfit for a tailoring order.
 
-FABRIC (most important) — I am attaching ${pn||'no'} fabric photo${pn===1?'':'s'} in this order:
+FABRIC (most important) — I am attaching ${pn||'no'} fabric photo${pn===1?'':'s'}.${pn?` Each photo has a dark label strip at the top with the garment name (in brackets, in English) and the tag #${l.tag||''}. Match every fabric to the garment written on its label — the order of the photos does not matter. The label strip is only for identification: it is not part of the fabric and must not appear in the image.`:''}
 ${fab}
 - Preserve the original fabric colours, patterns, checks/stripes scale, weave and texture as closely as possible. Do not change, recolour or invent a different fabric.
 ${des?'\n'+des+'\n':''}${extra?`\nEXTRA DETAILS:\n${extra}\n`:''}
