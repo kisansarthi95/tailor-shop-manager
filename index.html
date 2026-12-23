@@ -2228,15 +2228,15 @@ const SITE_CATS=[
 const SCAT=id=>SITE_CATS.find(c=>c.id===id);
 // 9 visual identities: colours, fonts, hero and card style
 const THEMES={
-  men:{n:'મેન્સ — બ્લેક અને ગોલ્ડ',bg:'#0d0d0f',sf:'#17171b',tx:'#f3efe6',mu:'#a8a29a',ac:'#c9a24b',on:'#0d0d0f',ln:'rgba(201,162,75,.28)',hf:'Playfair Display',hero:'split',card:'line',r:2,dark:1},
-  ladies:{n:'લેડીઝ — રોઝ અને ક્રીમ',bg:'#fbf6f2',sf:'#ffffff',tx:'#3b2430',mu:'#8a6f78',ac:'#b4566f',on:'#fff',ln:'rgba(180,86,111,.2)',hf:'Cormorant Garamond',hero:'arch',card:'soft',r:22},
-  kids:{n:'કિડ્સ — પેસ્ટલ',bg:'#fff9ef',sf:'#ffffff',tx:'#2f2a4a',mu:'#6f6a8f',ac:'#ff7a59',ac2:'#5ec2b7',on:'#fff',ln:'rgba(94,194,183,.3)',hf:'Baloo Bhai 2',bf:'Baloo Bhai 2',hero:'blob',card:'pill',r:28},
-  bridal:{n:'બ્રાઇડલ — મરૂન અને ગોલ્ડ',bg:'#2a0a10',sf:'#3a1018',tx:'#fbf1e3',mu:'#d8bfa6',ac:'#d9a94a',on:'#2a0a10',ln:'rgba(217,169,74,.3)',hf:'Cinzel',hero:'full',card:'frame',r:4,dark:1},
-  ethnic:{n:'એથનિક — બેજ અને મરૂન',bg:'#f3ead9',sf:'#fbf6ec',tx:'#3d1f1a',mu:'#7d5f52',ac:'#7a1f2b',on:'#fff',ln:'rgba(122,31,43,.22)',hf:'Yeseva One',hero:'arch',card:'frame',r:10},
-  boutique:{n:'બુટિક — મિનિમલ એડિટોરિયલ',bg:'#f7f5f2',sf:'#ffffff',tx:'#141414',mu:'#6b6b6b',ac:'#141414',on:'#fff',ln:'rgba(20,20,20,.14)',hf:'DM Serif Display',hero:'editorial',card:'line',r:0},
-  alter:{n:'ઓલ્ટરેશન — વ્હાઇટ અને નેવી',bg:'#ffffff',sf:'#f3f6fa',tx:'#0b2545',mu:'#5b6b82',ac:'#13315c',ac2:'#e0a800',on:'#fff',ln:'rgba(19,49,92,.16)',hf:'Poppins',hero:'split',card:'soft',r:14},
-  uniform:{n:'યુનિફોર્મ — બ્લુ કોર્પોરેટ',bg:'#f5f8ff',sf:'#ffffff',tx:'#0f1e3d',mu:'#55627d',ac:'#1d4ed8',on:'#fff',ln:'rgba(29,78,216,.16)',hf:'Poppins',hero:'split',card:'soft',r:12},
-  family:{n:'ફેમિલી — ક્રીમ અને બ્રાઉન',bg:'#f6efe6',sf:'#fffaf3',tx:'#3b2a1e',mu:'#7d6a5a',ac:'#7b4a2a',ac2:'#c08a3e',on:'#fff',ln:'rgba(123,74,42,.2)',hf:'Fraunces',hero:'card',card:'soft',r:18},
+  men:{n:'મેન્સ — બ્લેક અને ગોલ્ડ',bg:'#0d0d0f',sf:'#17171b',tx:'#f3efe6',mu:'#a8a29a',ac:'#c9a24b',on:'#0d0d0f',ln:'rgba(201,162,75,.28)',hf:'Playfair Display',hero:'split',card:'line',r:2,dark:1,sv:'menu',st:'ledger',mo:'slide',ord:'hero services stats about featured gallery categories experience how why testimonials reviews booking contact footer'},
+  ladies:{n:'લેડીઝ — રોઝ અને ક્રીમ',bg:'#fbf6f2',sf:'#ffffff',tx:'#3b2430',mu:'#8a6f78',ac:'#b4566f',on:'#fff',ln:'rgba(180,86,111,.2)',hf:'Cormorant Garamond',hero:'arch',card:'soft',r:22,sv:'tiles',st:'center',mo:'soft',ord:'hero about featured services categories gallery stats experience testimonials reviews why how booking contact footer'},
+  kids:{n:'કિડ્સ — પેસ્ટલ',bg:'#fff9ef',sf:'#ffffff',tx:'#2f2a4a',mu:'#6f6a8f',ac:'#ff7a59',ac2:'#5ec2b7',on:'#fff',ln:'rgba(94,194,183,.3)',hf:'Baloo Bhai 2',bf:'Baloo Bhai 2',hero:'blob',card:'pill',r:28,sv:'chips',st:'bubble',mo:'pop',ord:'hero categories services gallery how stats why testimonials reviews booking featured about experience contact footer'},
+  bridal:{n:'બ્રાઇડલ — મરૂન અને ગોલ્ડ',bg:'#2a0a10',sf:'#3a1018',tx:'#fbf1e3',mu:'#d8bfa6',ac:'#d9a94a',on:'#2a0a10',ln:'rgba(217,169,74,.3)',hf:'Cinzel',hero:'full',card:'frame',r:4,dark:1,sv:'frame',st:'frame',mo:'curtain',ord:'hero featured about experience gallery services categories testimonials reviews stats how why booking contact footer'},
+  ethnic:{n:'એથનિક — બેજ અને મરૂન',bg:'#f3ead9',sf:'#fbf6ec',tx:'#3d1f1a',mu:'#7d5f52',ac:'#7a1f2b',on:'#fff',ln:'rgba(122,31,43,.22)',hf:'Yeseva One',hero:'arch',card:'frame',r:10,sv:'menu',st:'ledger',mo:'rise',ord:'hero about experience services categories gallery featured why stats testimonials reviews how booking contact footer'},
+  boutique:{n:'બુટિક — મિનિમલ એડિટોરિયલ',bg:'#f7f5f2',sf:'#ffffff',tx:'#141414',mu:'#6b6b6b',ac:'#141414',on:'#fff',ln:'rgba(20,20,20,.14)',hf:'DM Serif Display',hero:'editorial',card:'line',r:0,sv:'index',st:'editorial',mo:'mask',ord:'hero featured gallery about services categories stats testimonials reviews how booking contact why experience footer'},
+  alter:{n:'ઓલ્ટરેશન — વ્હાઇટ અને નેવી',bg:'#ffffff',sf:'#f3f6fa',tx:'#0b2545',mu:'#5b6b82',ac:'#13315c',ac2:'#e0a800',on:'#fff',ln:'rgba(19,49,92,.16)',hf:'Poppins',hero:'split',card:'soft',r:14,sv:'rows',st:'band',mo:'quick',ord:'hero services how gallery stats why reviews testimonials booking contact about experience categories featured footer'},
+  uniform:{n:'યુનિફોર્મ — બ્લુ કોર્પોરેટ',bg:'#f5f8ff',sf:'#ffffff',tx:'#0f1e3d',mu:'#55627d',ac:'#1d4ed8',on:'#fff',ln:'rgba(29,78,216,.16)',hf:'Poppins',hero:'split',card:'soft',r:12,sv:'grid',st:'band',mo:'grid',ord:'hero stats services about why how gallery categories experience featured reviews testimonials booking contact footer'},
+  family:{n:'ફેમિલી — ક્રીમ અને બ્રાઉન',bg:'#f6efe6',sf:'#fffaf3',tx:'#3b2a1e',mu:'#7d6a5a',ac:'#7b4a2a',ac2:'#c08a3e',on:'#fff',ln:'rgba(123,74,42,.2)',hf:'Fraunces',hero:'card',card:'soft',r:18,sv:'tiles',st:'ledger',mo:'fade',ord:'hero stats about services categories featured gallery experience why how testimonials reviews booking contact footer'},
 };
 const PHOTO_GROUPS=[
   ['hero','મુખ્ય બેનર ફોટો',1],['interior','દુકાનના ફોટા',8],['work','સિલાઈ કામના ફોટા',12],
@@ -2269,6 +2269,7 @@ function siteData(){const d=siteDefaults();const s=settings.site||{};
   const secs=(s.sections||[]).filter(x=>SECTIONS.some(([id])=>id===x.id));SECTIONS.forEach(([id])=>{if(!secs.some(x=>x.id===id))secs.push({id,on:d.sections.find(x=>x.id===id).on})});out.sections=secs;
   out.stats=(s.stats&&s.stats.length?s.stats:d.stats).map(x=>({...x}));
   return out}
+function siteOrder(site,T){if(site.secCustom)return site.sections;const o=(T.ord||'').split(' ');const rank=id=>{const i=o.indexOf(id);return i<0?(id==='footer'?999:900):i};return [...site.sections].sort((a,b)=>rank(a.id)-rank(b.id))}
 function siteTheme(site){const id=site.theme&&site.theme!=='auto'?site.theme:(site.cats.length===1?site.cats[0]:'family');return {id,...(THEMES[id]||THEMES.family)}}
 
 // real numbers from the app; each counted on its own: people, orders and garments are different things
@@ -2307,12 +2308,12 @@ function siteHTML(site,o={}){
   const gal=[...new Set(allWork)].slice(0,24);
   const featured=[...imgs('designer'),...imgs('bridal'),...imgs('work')].filter((v,i,a)=>a.indexOf(v)===i).slice(0,6);
   const ba=imgs('ba');const baPairs=[];for(let i=0;i+1<ba.length;i+=2)baPairs.push([ba[i],ba[i+1]]);
-  const E=esc;const ORDER=site.sections.filter(x=>x.on).map(x=>x.id);
+  const E=esc;const ORDER=siteOrder(site,T).filter(x=>x.on).map(x=>x.id);
   const fonts=[T.hf,T.bf||'Hind Vadodara','Hind Vadodara',...(site.font==='serif'?['Playfair Display']:site.font==='sans'?['Poppins']:[])].filter((v,i,a)=>a.indexOf(v)===i).map(f=>'family='+f.replace(/ /g,'+')+':wght@400;500;600;700;800').join('&');
   const hf=site.font==='serif'?'"Playfair Display","Hind Vadodara",serif':site.font==='sans'?'"Poppins","Hind Vadodara",sans-serif':`"${T.hf}","Hind Vadodara",serif`;
   const bf=T.bf?`"${T.bf}",system-ui,sans-serif`:'"Hind Vadodara",system-ui,sans-serif';
   const desc=(site.about||`${name} — ${cats.map(c=>c.name).join(', ')}. માપ પ્રમાણે સિલાઈ, સમયસર ડિલિવરી.`).slice(0,300);
-  const S={};
+  const S={};const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
   S.hero=()=>`<header class="hero h-${hero&&T.hero==='full'?'split':T.hero}${hero?'':' noimg'}" id="top">
 
    <div class="wrap hin">
@@ -2323,17 +2324,17 @@ function siteHTML(site,o={}){
      <p class="lead">${E(cats.map(c=>c.name).join(', '))}${years?` — ${years}+ વર્ષનો અનુભવ`:''}</p>
      <div class="ctas">${waHello?`<a class="btn pri" href="${E(waHello)}" target="_blank" rel="noopener">${sic('wa')}WhatsApp કરો</a>`:''}${call?`<a class="btn sec" href="tel:+91${E(call.slice(-10))}">${sic('phone')}કૉલ કરો</a>`:''}${on('booking')?`<a class="btn ghost" href="#booking">એપોઇન્ટમેન્ટ ${sic('arrow')}</a>`:''}</div>
     </div>
-    ${hero?`<div class="hart rv d2"><img src="${E(hero)}" alt="${E(name)} — સિલાઈ કામ" fetchpriority="high"><svg class="thread" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q 100 0 200 30 T 400 20" pathLength="1"/></svg></div>`:''}
+    ${hero?`<div class="hart rv d2"><img src="${E(hero)}" alt="${E(name)} — સિલાઈ કામ" fetchpriority="high"></div>`:''}
    </div></header>`;
-  S.stats=()=>stats.length>=1?`<section class="stats" aria-label="આંકડા"><div class="wrap sgrid n${Math.min(stats.length,4)}">${stats.map((s,i)=>`<div class="stat rv d${i%4}"><span class="sic">${sic(s.ic)}</span><b class="cnt" data-to="${s.f.k?s.v/1000:s.v}" data-fmt="${s.f.k?'k':s.suf==='%'?'pct':'n'}">${E(s.f.txt)}</b><span>${E(s.t)}</span></div>`).join('')}</div></section>`:'';
+  S.stats=()=>stats.length>=1?`<section class="stats st-${T.st}" aria-label="આંકડા"><div class="wrap sgrid sg-${T.st} n${Math.min(stats.length,4)}">${stats.map((s,i)=>`<div class="stat rv d${i%4}"><b class="cnt" data-to="${s.f.k?s.v/1000:s.v}" data-fmt="${s.f.k?'k':s.suf==='%'?'pct':'n'}">${E(s.f.txt)}</b><span>${E(s.t)}</span></div>`).join('')}</div></section>`:'';
   S.about=()=>`<section id="about" class="about"><div class="wrap two">
     <div class="rv"><p class="eyebrow">અમારા વિશે</p><h2>${E(name)}</h2><p class="body">${E(site.about||`અમે ${cats.map(c=>c.name).join(', ')} માટે ગ્રાહકના માપ પ્રમાણે સિલાઈ કરીએ છીએ. દરેક જોડ પર ટેગ નંબર, માપ પ્રમાણે કટિંગ અને સમયસર ડિલિવરી — એ અમારો નિયમ છે.`)}</p>
      ${site.hours?`<p class="meta">${sic('clock')}${E(site.hours)}</p>`:''}${site.address?`<p class="meta">${sic('pin')}${E(site.address)}</p>`:''}</div>
     ${imgs('interior').length?`<div class="mosaic rv d2">${imgs('interior').slice(0,3).map((u,i)=>`<img class="m${i}" src="${E(u)}" alt="${E(name)} દુકાન" loading="lazy">`).join('')}</div>`:''}
   </div></section>`;
   S.services=()=>`<section id="services" class="services"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમારી સેવાઓ</p><h2>અમે શું સીવીએ છીએ</h2></div>
-    <div class="cards c-${T.card}">${svc.map((x,i)=>`<div class="svc rv d${i%4}"><span class="gic">${gsvg(x.g)}</span><b>${E(x.n)}</b>${site.showPrice&&priceOf(x.g)?`<span class="price">₹${priceOf(x.g).toLocaleString('en-IN')} થી</span>`:''}</div>`).join('')}</div></div></section>`;
-  S.categories=()=>cats.length>1?`<section class="cats"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેટેગરી</p><h2>દરેક માટે સિલાઈ</h2></div><div class="catg">${cats.map((c,i)=>{const im=imgs(c.id==='boutique'?'designer':c.id==='alter'?'ba':c.id)[0];return `<a class="cat rv d${i%4}" href="#gallery">${im?`<img src="${E(im)}" alt="${E(c.name)}" loading="lazy">`:`<span class="cph">${gsvg(c.gid)}</span>`}<span class="catl"><b>${E(c.name)}</b><small>${E(c.en)}</small></span></a>`}).join('')}</div></div></section>`:'';
+    <ol class="sv sv-${T.sv}">${svc.map((x,i)=>`<li class="svc rv d${i%4}"><span class="sn">${T.sv==='frame'?ROM[i]||i+1:String(i+1).padStart(2,'0')}</span><b>${E(x.n)}</b><i class="ld" aria-hidden="true"></i><span class="price">${site.showPrice&&priceOf(x.g)?'₹'+priceOf(x.g).toLocaleString('en-IN')+' થી':'માપ પ્રમાણે'}</span></li>`).join('')}</ol></div></section>`;
+  S.categories=()=>cats.length>1?`<section class="cats"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેટેગરી</p><h2>દરેક માટે સિલાઈ</h2></div><div class="catg">${cats.map((c,i)=>{const im=imgs(c.id==='boutique'?'designer':c.id==='alter'?'ba':c.id)[0];return `<a class="cat rv d${i%4}" href="#gallery">${im?`<img src="${E(im)}" alt="${E(c.name)}" loading="lazy">`:`<span class="cph"><em>${E(c.en)}</em></span>`}<span class="catl"><b>${E(c.name)}</b><small>${E(c.en)}</small></span></a>`}).join('')}</div></div></section>`:'';
   S.featured=()=>featured.length>=2?`<section class="featured"><div class="wrap"><div class="shd rv"><p class="eyebrow">ખાસ ડિઝાઇન</p><h2>અમારી પસંદગીની ડિઝાઇન</h2></div><div class="feat">${featured.map((u,i)=>`<figure class="rv d${i%3}"><img src="${E(u)}" alt="ડિઝાઇન ${i+1}" loading="lazy"></figure>`).join('')}</div></div></section>`:'';
   S.gallery=()=>gal.length||baPairs.length?`<section id="gallery" class="gallery"><div class="wrap"><div class="shd rv"><p class="eyebrow">કામના ફોટા</p><h2>અમારું કામ</h2></div>
     ${gal.length?`<div class="ggrid">${gal.map((u,i)=>`<button type="button" class="gi rv d${i%4}" data-lb="${i}"><img src="${E(u)}" alt="સિલાઈ કામ ${i+1}" loading="lazy"></button>`).join('')}</div>`:''}
@@ -2342,7 +2343,7 @@ function siteHTML(site,o={}){
   S.experience=()=>years?`<section class="exp"><div class="wrap expi rv"><b class="cnt big" data-to="${years}" data-fmt="n">${years}</b><div><p class="eyebrow">અમારો અનુભવ</p><h2>${years} વર્ષથી વિશ્વાસની સિલાઈ</h2><p class="body">${E(site.since)} થી ${E(name)} ગ્રાહકોના માપ અને પસંદ પ્રમાણે કપડાં સીવે છે.</p></div></div></section>`:'';
   const whyList=(site.why||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const whyDef=['માપ પ્રમાણે પરફેક્ટ ફિટિંગ','સમયસર ડિલિવરી, તારીખ પહેલાં યાદ','દરેક જોડ પર ટેગ નંબર — ભૂલ નહીં','ટ્રાયલ અને જરૂર હોય તો ફેરફાર'];
-  S.why=()=>`<section class="why"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમને કેમ પસંદ કરો</p><h2>નાની વાતોનું મોટું ધ્યાન</h2></div><div class="whyg">${(whyList.length?whyList:whyDef).slice(0,6).map((t,i)=>`<div class="wy rv d${i%4}"><span>${sic('check')}</span><p>${E(t)}</p></div>`).join('')}</div></div></section>`;
+  S.why=()=>`<section class="why"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમને કેમ પસંદ કરો</p><h2>નાની વાતોનું મોટું ધ્યાન</h2></div><div class="whyg">${(whyList.length?whyList:whyDef).slice(0,6).map((t,i)=>`<div class="wy rv d${i%4}"><span class="wn">${String(i+1).padStart(2,'0')}</span><p>${E(t)}</p></div>`).join('')}</div></div></section>`;
   S.how=()=>`<section class="how"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેવી રીતે કામ થાય</p><h2>ચાર સરળ પગલાં</h2></div><ol class="steps">${[['tape','માપ','દુકાને આવો અથવા અમે માપ લઈએ'],['scissors','ડિઝાઇન અને કાપડ','ડિઝાઇન નક્કી કરો, કાપડ આપો'],['needle','સિલાઈ','અનુભવી કારીગર કામ કરે'],['check','ટ્રાયલ અને ડિલિવરી','ફિટિંગ ચકાસી સમયસર ડિલિવરી']].map(([ic,t,d],i)=>`<li class="rv d${i}"><span class="sn">${i+1}</span>${sic(ic)}<b>${t}</b><small>${d}</small></li>`).join('')}</ol></div></section>`;
   const tm=(site.testimonials||[]).filter(t=>t.name&&t.text);
   S.testimonials=()=>tm.length?`<section class="testi"><div class="wrap"><div class="shd rv"><p class="eyebrow">ગ્રાહકોના અનુભવ</p><h2>ગ્રાહકો શું કહે છે</h2></div><div class="tgrid">${tm.map((t,i)=>`<blockquote class="tq rv d${i%3}"><div class="stars" aria-label="${num(t.stars)||5} સ્ટાર">${'★'.repeat(Math.max(1,Math.min(5,num(t.stars)||5)))}</div><p>${E(t.text)}</p><cite>${E(t.name)}</cite></blockquote>`).join('')}</div></div></section>`:'';
@@ -2377,7 +2378,7 @@ ${logo?`<link rel="icon" href="${E(logo)}">`:''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}<\/script>
 <style>${siteCSS(T,ac,R,hf,bf)}</style></head>
-<body class="t-${T.id}${T.dark?' dark':''}">
+<body class="t-${T.id} mo-${T.mo||'fade'}${T.dark?' dark':''}">
 <nav class="nav" id="nav"><div class="wrap ni"><a class="nb" href="#top">${logo?`<img src="${E(logo)}" alt="" class="nlogo">`:`<span class="nmark">${sic('scissors')}</span>`}<b>${E(name)}</b></a>
  <div class="nl" id="nl">${nav.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('')}${waHello?`<a class="btn pri sm" href="${E(waHello)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
  ${nav.length?`<button class="nt" id="nt" aria-label="મેનુ" aria-expanded="false">${sic('menu')}</button>`:''}</div></nav>
@@ -2425,21 +2426,11 @@ section{padding:72px 0}.shd{margin-bottom:28px}
 .h-full .hbg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.08);animation:kb 12s ease-out forwards}.h-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.75))}.h-full .hin{position:relative;z-index:1;color:#fff}.h-full .lead{color:rgba(255,255,255,.85)}
 @keyframes kb{to{transform:scale(1)}}
 .h-editorial h1{font-size:clamp(48px,14vw,140px);line-height:.95}.h-editorial .hart img{border-radius:0}
-/* stats */
-.stats{padding:40px 0;background:var(--sf);border-block:1px solid var(--ln)}.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.stat{padding:20px 16px;border-radius:var(--r);background:var(--bg);border:1px solid var(--ln);display:flex;flex-direction:column;gap:6px;transition:transform .25s,box-shadow .25s}.stat:hover{transform:translateY(-4px);box-shadow:0 16px 30px -18px var(--ac)}
-.stat .sic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
-.stat b{font-family:var(--hf);font-size:clamp(30px,8vw,48px);line-height:1;font-variant-numeric:tabular-nums}.stat span:last-child{color:var(--mu);font-size:14.5px;font-weight:600}
 /* about */
 .two{display:grid;gap:36px;align-items:center}.mosaic{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:clamp(280px,70vw,480px)}.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:var(--r)}.mosaic .m0{grid-row:1/3}.mosaic img:only-child{grid-column:1/3}
-/* services */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.svc{padding:20px 14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;transition:transform .25s,border-color .25s}.svc:hover{transform:translateY(-4px)}
-.svc b{font-size:17px;line-height:1.3}.price{color:var(--ac);font-weight:700;font-size:14px}.gic{width:56px;height:56px;color:var(--ac)}.gic .gp{width:56px;height:56px}
-.c-line .svc{border-top:1px solid var(--ln);border-radius:0;padding-left:0}.c-soft .svc{background:var(--sf);border-radius:var(--r);box-shadow:0 10px 30px -22px rgba(0,0,0,.4)}
-.c-pill .svc{background:var(--sf);border-radius:var(--r);border:2px dashed var(--ac2)}.c-frame .svc{border:1px solid var(--ln);outline:1px solid var(--ln);outline-offset:-7px;border-radius:var(--r);background:var(--sf)}
 /* categories */
 .catg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cat{position:relative;display:block;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:var(--sf);text-decoration:none}
-.cat img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.cat:hover img{transform:scale(1.06)}.cph{display:grid;place-items:center;height:100%;color:var(--ac)}.cph .gp{width:42%;height:auto}
+.cat img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.cat:hover img{transform:scale(1.06)}
 .catl{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;display:flex;flex-direction:column}.catl b{font-size:16px;line-height:1.3}.catl small{opacity:.8;font-size:12px}
 /* featured & gallery */
 .feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feat figure{overflow:hidden;border-radius:var(--r)}.feat img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .8s}.feat figure:hover img{transform:scale(1.05)}.feat figure:first-child{grid-column:1/3}.feat figure:first-child img{aspect-ratio:16/10}
@@ -2448,7 +2439,7 @@ section{padding:72px 0}.shd{margin-bottom:28px}
 .lb[hidden]{display:none!important}.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px}.lb img{max-height:88vh;border-radius:8px}.lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center}
 /* experience, why, how */
 .exp{background:var(--sf)}.expi{display:grid;gap:20px;align-items:center}.cnt.big{font-family:var(--hf);font-size:clamp(96px,30vw,200px);line-height:.85;color:var(--ac)}
-.whyg{display:grid;gap:12px}.wy{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln)}.wy span{width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;flex:none}.wy p{font-weight:600}
+.whyg{display:grid;gap:12px}.wy{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln)}.wy p{font-weight:600}
 .steps{list-style:none;padding:0;display:grid;gap:12px;counter-reset:s}.steps li{position:relative;padding:20px 20px 20px 64px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln);display:flex;flex-direction:column}
 .steps .sn{position:absolute;left:16px;top:18px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ac);color:var(--ac);display:grid;place-items:center;font-weight:800}.steps .si{display:none}.steps b{font-size:17px}.steps small{color:var(--mu);font-size:14.5px}
 /* testimonials, reviews */
@@ -2464,26 +2455,99 @@ section{padding:72px 0}.shd{margin-bottom:28px}
 .cl{list-style:none;padding:0;display:grid;gap:14px;margin-top:12px}.cl li{display:flex;gap:12px;align-items:flex-start}.cl .si{color:var(--ac)}.cl a{text-decoration:none;font-weight:600}
 .map{border-radius:var(--r);overflow:hidden;border:1px solid var(--ln);aspect-ratio:4/3}.map iframe{width:100%;height:100%;border:0}
 .foot{padding:40px 0 24px;border-top:1px solid var(--ln);text-align:center}.fi{display:grid;gap:6px;justify-items:center}.fb{display:flex;gap:10px;align-items:center}.fb b{font-family:var(--hf);font-size:22px}.foot p{color:var(--mu)}.small{font-size:13px}
+/* ===== services: typographic (no pictograms) ===== */
+.sv{list-style:none;padding:0;display:grid;gap:0}
+.svc{position:relative;display:flex;align-items:baseline;gap:14px;padding:18px 0;transition:transform .3s,color .3s}
+.svc .sn{font-family:var(--hf);color:var(--ac);font-size:14px;min-width:28px;font-variant-numeric:tabular-nums}
+.svc b{font-family:var(--hf);font-weight:600;font-size:clamp(19px,4.6vw,24px);line-height:1.25}
+.svc .ld{flex:1;min-width:16px;border-bottom:1px dotted var(--ln);transform:translateY(-6px)}
+.svc .price{color:var(--ac);font-weight:600;font-size:14.5px;white-space:nowrap}
+/* menu: tailor's price card (men, ethnic) */
+.sv-menu{max-width:860px;border-top:1px solid var(--ln)}.sv-menu .svc{border-bottom:1px solid var(--ln)}.sv-menu .svc:hover{transform:translateX(6px)}
+.sv-menu .svc .ld{border-bottom-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+/* tiles: soft cards (ladies, family) */
+.sv-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sv-tiles .svc{flex-direction:column;align-items:flex-start;gap:8px;padding:22px 18px 20px;background:var(--sf);border-radius:var(--r);box-shadow:0 14px 34px -26px rgba(0,0,0,.45)}
+.sv-tiles .svc .ld{display:none}.sv-tiles .svc b{font-style:italic;font-weight:500}.sv-tiles .svc .sn{font-size:13px;letter-spacing:.1em}
+.sv-tiles .svc::after{content:"";width:28px;height:1.5px;background:var(--ac);order:3;transition:width .4s}.sv-tiles .svc:hover::after{width:60px}.sv-tiles .svc .price{order:4;font-size:13.5px}
+/* chips: playful colour cards (kids) */
+.sv-chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sv-chips .svc{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 16%,var(--sf))}
+.sv-chips .svc:nth-child(4n+1){--c:#ff7a59}.sv-chips .svc:nth-child(4n+2){--c:#5ec2b7}.sv-chips .svc:nth-child(4n+3){--c:#ffc145}.sv-chips .svc:nth-child(4n){--c:#8f7cf6}
+.sv-chips .svc .sn{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}.sv-chips .svc .ld{display:none}.sv-chips .svc:hover{transform:translateY(-6px) rotate(-1.5deg)}
+/* frame: royal framed cards (bridal) */
+.sv-frame{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sv-frame .svc{flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 14px;border:1px solid var(--ln);outline:1px solid var(--ln);outline-offset:-8px;background:var(--sf)}
+.sv-frame .svc .sn{font-family:var(--hf);font-size:22px;letter-spacing:.08em}.sv-frame .svc .ld{display:block;flex:none;width:40px;border:0;height:1px;background:var(--ac);transform:none}.sv-frame .svc:hover{outline-offset:-12px}
+/* index: editorial list (boutique) */
+.sv-index{border-top:1.5px solid var(--tx)}.sv-index .svc{border-bottom:1px solid var(--ln);padding:22px 0;align-items:center}.sv-index .svc b{font-size:clamp(24px,6vw,44px);font-weight:400;letter-spacing:-.02em}
+.sv-index .svc .ld{border:0}.sv-index .svc .sn{color:var(--mu);align-self:flex-start;padding-top:8px}.sv-index .svc .price{color:var(--mu)}.sv-index .svc:hover b{font-style:italic}.sv-index .svc:hover{padding-left:10px}
+/* rows: service checklist (alteration) */
+.sv-rows{gap:10px}.sv-rows .svc{padding:16px 18px;background:var(--sf);border-radius:var(--r);border-left:4px solid var(--ac2);align-items:center}.sv-rows .svc .ld{border:0}.sv-rows .svc b{font-family:var(--bf);font-weight:700;font-size:17px}.sv-rows .svc:hover{transform:translateX(4px)}
+/* grid: corporate cards (uniform) */
+.sv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sv-grid .svc{flex-direction:column;align-items:flex-start;gap:12px;padding:22px 18px;background:var(--sf);border-radius:var(--r);border:1px solid var(--ln);border-top:4px solid var(--ac)}
+.sv-grid .svc .ld{display:none}.sv-grid .svc b{font-family:var(--bf);font-weight:700;font-size:17px}.sv-grid .svc .sn{font-family:var(--bf);font-weight:800;color:var(--mu)}.sv-grid .svc:hover{transform:translateY(-4px);box-shadow:0 18px 34px -24px var(--ac)}
+/* ===== statistics: no icons, one style per theme ===== */
+.stats{padding:48px 0}.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.stat{display:flex;flex-direction:column;gap:8px;padding:20px 12px}.stat b{font-family:var(--hf);font-size:clamp(36px,10vw,60px);line-height:1;font-variant-numeric:tabular-nums;font-weight:600}.stat span{color:var(--mu);font-size:14px;font-weight:600}
+.sg-ledger .stat{border-left:1px solid var(--ln);padding-left:18px}.sg-ledger .stat b{color:var(--ac)}.sg-ledger .stat span{letter-spacing:.04em}
+.sg-center .stat{align-items:center;text-align:center}.sg-center .stat b{font-style:italic;font-weight:500;color:var(--ac)}.sg-center .stat span::before{content:"";display:block;width:24px;height:1px;background:var(--ac);margin:0 auto 8px}
+.sg-bubble{gap:12px}.sg-bubble .stat{align-items:center;text-align:center;padding:26px 10px;border-radius:28px;background:color-mix(in srgb,var(--c) 18%,var(--sf))}
+.sg-bubble .stat:nth-child(4n+1){--c:#ff7a59}.sg-bubble .stat:nth-child(4n+2){--c:#5ec2b7}.sg-bubble .stat:nth-child(4n+3){--c:#ffc145}.sg-bubble .stat:nth-child(4n){--c:#8f7cf6}.sg-bubble .stat b{color:var(--c);font-weight:800}
+.sg-frame{gap:12px}.sg-frame .stat{align-items:center;text-align:center;border:1px solid var(--ln);outline:1px solid var(--ln);outline-offset:-6px;padding:26px 8px}.sg-frame .stat b{color:var(--ac)}.sg-frame .stat span{letter-spacing:.06em}
+.sg-editorial .stat{border-top:1.5px solid var(--tx);padding:16px 12px 16px 0}.sg-editorial .stat b{font-size:clamp(44px,13vw,88px);font-weight:400;letter-spacing:-.03em}
+section.stats.st-band{background:var(--ac)!important;border:0}.sg-band .stat{color:var(--on)}.sg-band .stat b{color:var(--on)}.sg-band .stat span{color:color-mix(in srgb,var(--on) 78%,transparent)}.sg-band .stat{border-left:1px solid color-mix(in srgb,var(--on) 22%,transparent);padding-left:18px}
+/* why: numbered, no tick icons */
+.wy .wn{flex:none;font-family:var(--hf);font-weight:700;color:var(--ac);font-size:20px;min-width:34px}
+.cph{display:grid;place-items:center;height:100%;padding:16px;text-align:center;background:linear-gradient(160deg,var(--sf),color-mix(in srgb,var(--ac) 12%,var(--sf)))}.cph em{font-family:var(--hf);font-size:clamp(20px,5vw,30px);line-height:1.1;color:var(--ac)}
+/* ===== per theme character ===== */
+.t-men .shd,.t-boutique .shd{counter-increment:sh}main{counter-reset:sh}
+.t-men .shd .eyebrow::before{content:"No. " counter(sh,decimal-leading-zero) "  —  ";color:var(--mu)}
+.t-men h2,.t-ethnic h2{font-weight:600}.t-men .shd h2::after,.t-alter .shd h2::after,.t-uniform .shd h2::after{content:"";display:block;width:56px;height:2px;background:var(--ac);margin-top:16px;transform-origin:left;transition:transform 1s .3s}
+.t-men .eyebrow,.t-bridal .eyebrow,.t-boutique .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.t-ladies .shd,.t-bridal .shd,.t-kids .shd{text-align:center}.t-ladies .shd h2,.t-bridal .shd h2{font-weight:500}
+.t-ladies .shd h2::after,.t-bridal .shd h2::after,.t-ethnic .shd h2::after{content:"";display:block;margin:14px auto 0;width:120px;height:10px;background:linear-gradient(var(--ac),var(--ac)) left 50%/44px 1px no-repeat,linear-gradient(var(--ac),var(--ac)) right 50%/44px 1px no-repeat,radial-gradient(circle,var(--ac) 3px,transparent 3.5px) center/10px 10px no-repeat}
+.t-ethnic .shd h2::after{margin:14px 0 0}
+.t-ladies .wy,.t-ladies .tq,.t-ladies .steps li{background:var(--sf);border-color:transparent;box-shadow:0 14px 34px -28px rgba(0,0,0,.5)}
+.t-ladies .gi,.t-ladies .feat figure{border-radius:999px 999px var(--r) var(--r)}
+.t-kids .shd h2{display:inline-block;background:linear-gradient(transparent 62%,color-mix(in srgb,#ffc145 55%,transparent) 62%)}
+.t-kids section:nth-of-type(even){background:var(--sf);border-radius:40px 40px 0 0}.t-kids .wy,.t-kids .steps li,.t-kids .tq{border:2px dashed color-mix(in srgb,var(--ac2) 60%,transparent)}.t-kids .wy .wn{width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:15px}
+.t-bridal section{border-bottom:1px solid var(--ln)}.t-bridal .wy,.t-bridal .tq,.t-bridal .steps li,.t-bridal .revi{border-radius:0;outline:1px solid var(--ln);outline-offset:-6px}.t-bridal .wy .wn{font-size:16px;letter-spacing:.06em}
+.t-ethnic section{position:relative}.t-ethnic section+section::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:radial-gradient(circle at 5px 5px,var(--ac) 2px,transparent 2.5px) 0 0/22px 10px repeat-x;opacity:.35}
+.t-boutique .shd .eyebrow::before{content:counter(sh,decimal-leading-zero) " / ";color:var(--tx)}.t-boutique h2{font-weight:400;font-size:clamp(34px,8vw,64px);letter-spacing:-.02em}
+.t-boutique .steps li{padding-left:56px!important}.t-boutique .steps .sn{left:0}.t-boutique .wy,.t-boutique .steps li,.t-boutique .tq,.t-boutique .revi{background:transparent;border:0;border-top:1px solid var(--tx);border-radius:0;padding-left:0}.t-boutique .booking,.t-boutique .exp{background:transparent;border-top:1px solid var(--ln)}
+.t-alter .wy,.t-uniform .wy{border-left:4px solid var(--ac2,var(--ac))}.t-alter .eyebrow,.t-uniform .eyebrow{display:inline-block;background:color-mix(in srgb,var(--ac) 10%,transparent);padding:4px 12px;border-radius:99px}
+.t-uniform section:nth-of-type(odd){background:var(--sf)}
+/* reviews block per theme */
+.t-men .revi,.t-boutique .revi{background:transparent;border:0;border-block:1px solid var(--ln);border-radius:0;padding:28px 0}
+.t-kids .revi{border:2px dashed var(--ac2);text-align:center;justify-items:center}.t-uniform .revi,.t-alter .revi{background:var(--ac);color:var(--on);border:0}.t-uniform .revi .body,.t-alter .revi .body{color:color-mix(in srgb,var(--on) 80%,transparent)}.t-uniform .revi .gg,.t-alter .revi .gg{color:var(--on)}.t-uniform .revi .btn.sec,.t-alter .revi .btn.sec{border-color:var(--on);color:var(--on)}
+.t-ladies .revi,.t-bridal .revi{text-align:center;justify-items:center}
 /* mobile CTA bar + floating WhatsApp */
 .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--bg);border-top:1px solid var(--ln);padding:8px 10px calc(8px + var(--safe));gap:8px}
 .mbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;border:1.5px solid var(--ln)}.mbar a.w{background:#16a34a;border-color:#16a34a;color:#fff}.mbar .si{width:20px;height:20px}
 .fwa{display:none;position:fixed;right:24px;bottom:24px;z-index:30;width:60px;height:60px;border-radius:50%;background:#16a34a;color:#fff;place-items:center;box-shadow:0 12px 30px -10px rgba(22,163,74,.7);transition:transform .2s}.fwa:hover{transform:scale(1.08)}.fwa .si{width:30px;height:30px}
 .dark .bf input,.dark .bf select,.dark .bf textarea{color-scheme:dark}
-/* reveal on scroll */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+/* reveal on scroll — each theme moves differently */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),filter .8s,clip-path .8s}html body .rv.in{opacity:1;transform:none;filter:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+.mo-slide .rv{transform:translateX(-32px);transition-duration:.9s}.mo-slide .shd h2::after{transform:scaleX(0)}.mo-slide .shd.in h2::after{transform:scaleX(1)}
+.mo-soft .rv{transform:scale(.97);filter:blur(8px);transition-duration:1.2s}
+.mo-pop .rv{transform:translateY(26px) scale(.86);transition:opacity .5s,transform .7s cubic-bezier(.34,1.56,.64,1)}
+.mo-curtain .rv{opacity:.001;clip-path:inset(0 0 100% 0);transform:translateY(12px);transition:opacity .4s,clip-path 1.3s cubic-bezier(.7,0,.2,1),transform 1.3s}.mo-curtain .rv.in{clip-path:inset(0 0 0 0)}
+.mo-rise .rv{transform:translateY(36px) rotate(-1deg);transition-duration:1s}
+.mo-mask .rv{opacity:1;clip-path:inset(0 100% 0 0);transform:none;transition:clip-path 1.1s cubic-bezier(.77,0,.18,1)}.mo-mask .rv.in{clip-path:inset(0 0 0 0)}
+.mo-quick .rv{transform:translateY(12px);transition-duration:.45s}
+.mo-grid .rv{transform:translateY(16px) scale(.98);transition-duration:.55s}.mo-grid .rv.d1{transition-delay:.05s}.mo-grid .rv.d2{transition-delay:.1s}.mo-grid .rv.d3{transition-delay:.15s}
+.no-js .rv{clip-path:none!important;filter:none!important}
 .no-js .rv{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.thread path{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.thread path{stroke-dashoffset:0}}
 /* breakpoints: 375 / 481 / 768 / 1024 / 1440 */
 @media (max-width:374px){.wrap{padding:0 14px}.btn{padding:0 16px;font-size:15px}.seg span{font-size:12px}.r2{grid-template-columns:1fr}h1{font-size:36px}.stat{padding:16px 12px}}
-@media (min-width:481px){.sgrid.n3{grid-template-columns:repeat(3,1fr)}.ggrid{gap:10px}}
-@media (min-width:768px){section{padding:96px 0}.wrap{padding:0 32px}.cards,.catg{grid-template-columns:repeat(3,1fr)}.ggrid{grid-template-columns:repeat(3,1fr)}.sgrid.n4,.sgrid.n3{grid-template-columns:repeat(4,1fr)}.sgrid.n3{grid-template-columns:repeat(3,1fr)}
+@media (min-width:481px){.sgrid.n3{grid-template-columns:repeat(3,1fr)}.sv-chips{grid-template-columns:repeat(3,1fr)}.ggrid{gap:10px}}
+@media (min-width:768px){section{padding:96px 0}.wrap{padding:0 32px}.sv-tiles,.sv-grid,.sv-frame{grid-template-columns:repeat(3,1fr)}.sv-menu{column-gap:56px}.catg{grid-template-columns:repeat(3,1fr)}.ggrid{grid-template-columns:repeat(3,1fr)}.sgrid.n4,.sgrid.n3{grid-template-columns:repeat(4,1fr)}.sgrid.n3{grid-template-columns:repeat(3,1fr)}
  .feat{grid-template-columns:repeat(3,1fr)}.feat figure:first-child{grid-column:1/3;grid-row:1/3}.feat figure:first-child img{aspect-ratio:auto;height:100%}
  .whyg,.tgrid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.bag{grid-template-columns:repeat(2,1fr)}.revi{grid-template-columns:auto 1fr auto}.expi{grid-template-columns:auto 1fr;gap:40px}}
 @media (min-width:1024px){body{padding-bottom:0}.mbar{display:none}.fwa{display:grid}.nl{display:flex}.nt{display:none}.nl.open{position:static;flex-direction:row;padding:0;border:0}
  .hero{padding:72px 0 96px}.hin{grid-template-columns:1.05fr .95fr;gap:64px}.h-editorial .hin{grid-template-columns:1fr}.h-full .hin{grid-template-columns:minmax(0,760px)}
- .two{grid-template-columns:1fr 1fr;gap:64px}.cards{grid-template-columns:repeat(4,1fr)}.catg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ggrid{grid-template-columns:repeat(4,1fr)}.steps{grid-template-columns:repeat(4,1fr)}.steps li{padding:64px 20px 24px}.steps .sn{top:18px}
- .whyg{grid-template-columns:repeat(3,1fr)}.tgrid{grid-template-columns:repeat(3,1fr)}.sgrid{gap:20px}.stat{padding:28px 24px}}
+ .two{grid-template-columns:1fr 1fr;gap:64px}.sv-tiles,.sv-grid,.sv-chips{grid-template-columns:repeat(4,1fr)}.sv-menu,.sv-rows{grid-template-columns:1fr 1fr;column-gap:56px;max-width:none}.catg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ggrid{grid-template-columns:repeat(4,1fr)}.steps{grid-template-columns:repeat(4,1fr)}.steps li{padding:64px 20px 24px}.steps .sn{top:18px}
+ .whyg{grid-template-columns:repeat(3,1fr)}.tgrid{grid-template-columns:repeat(3,1fr)}.sg-bubble,.sg-frame{gap:20px}.stat{padding:28px 24px}}
 @media (min-width:1440px){.wrap{max-width:1320px}h1{font-size:96px}}
 `}
 function siteJS(waNum,name){return `(function(){var d=document;d.documentElement.classList.remove('no-js');var hi=d.querySelector('.hart img');function hw(){if(hi&&hi.naturalWidth&&hi.naturalWidth/hi.naturalHeight>1.25)hi.closest('.hero').classList.add('hwide')}if(hi){if(hi.complete)hw();else hi.addEventListener('load',hw)}
@@ -2594,7 +2658,8 @@ function siteStatsTab(S){const n=S.stats.filter(s=>s.on).length;const auto={cust
     <span class="mvb"><button type="button" data-smv="${i}:-1" ${i?'':'disabled'} aria-label="ઉપર">▲</button><button type="button" data-smv="${i}:1" ${i<S.stats.length-1?'':'disabled'} aria-label="નીચે">▼</button></span>
     ${s.custom?`<button type="button" class="icon" data-sdel="${i}" aria-label="કાઢો">${ico('x')}</button>`:''}</div>`}).join('')}
    <button type="button" class="btn sec cmp" id="s_addst" style="margin-top:12px">${ico('plus')}નવો આંકડો ઉમેરો</button></div>`}
-function siteSecTab(S){return `<div class="card"><h2>${ico('list','hi')}વિભાગો</h2><p class="mut" style="margin:0 0 12px">ચાલુ/બંધ કરો અને ▲▼ થી ક્રમ બદલો.</p>
+function siteSecTab(S){if(!S.secCustom)S.sections=siteOrder(S,siteTheme(S)).map(x=>({...x}));return `<div class="card"><h2>${ico('list','hi')}વિભાગો</h2><p class="mut" style="margin:0 0 12px">ચાલુ/બંધ કરો અને ▲▼ થી ક્રમ બદલો. ${S.secCustom?'હાલ તમારો પોતાનો ક્રમ છે.':'હાલ થીમ પ્રમાણેનો ક્રમ છે — થીમ બદલો તો ક્રમ પણ બદલાય.'}</p>
+   ${S.secCustom?`<button type="button" class="btn sec cmp" id="s_secr" style="margin-bottom:12px">થીમ પ્રમાણેનો ક્રમ પાછો લાવો</button>`:''}
    ${S.sections.map((x,i)=>`<div class="secr ${x.on?'':'off'}"><label class="tick sm" style="margin:0;flex:1"><input type="checkbox" data-secon="${i}" ${x.on?'checked':''}><span>${esc((SECTIONS.find(s=>s[0]===x.id)||[])[1]||x.id)}</span></label>
     <span class="mvb"><button type="button" data-secmv="${i}:-1" ${i?'':'disabled'} aria-label="ઉપર">▲</button><button type="button" data-secmv="${i}:1" ${i<S.sections.length-1?'':'disabled'} aria-label="નીચે">▼</button></span></div>`).join('')}</div>
   <div class="card"><h2>${ico('chat','hi')}ગ્રાહકોના અનુભવ</h2><p class="mut" style="margin:0 0 12px">ફક્ત સાચા ગ્રાહકોએ કહેલા અનુભવ લખો, તેમની હા સાથે. ખાલી હોય તો આ વિભાગ નહીં દેખાય.</p>
@@ -2633,7 +2698,8 @@ function bindSiteTab(S,tab){
   }
   if(tab==='sections'){
     q('[data-secon]').forEach(c=>c.onchange=()=>{S.sections[+c.dataset.secon].on=c.checked;siteSave();c.closest('.secr').classList.toggle('off',!c.checked)});
-    q('[data-secmv]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.secmv.split(':').map(Number);const a=S.sections;[a[i],a[i+d]]=[a[i+d],a[i]];siteSave();rerender(siteView)});
+    const sr=$('#s_secr');if(sr)sr.onclick=()=>{S.secCustom=false;siteSave();rerender(siteView)};
+    q('[data-secmv]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.secmv.split(':').map(Number);const a=S.sections;[a[i],a[i+d]]=[a[i+d],a[i]];S.secCustom=true;siteSave();rerender(siteView)});
     const T=()=>S.testimonials=S.testimonials||[];
     q('[data-tn]').forEach(i=>i.oninput=()=>{T()[+i.dataset.tn].name=i.value;siteSave()});
     q('[data-tt]').forEach(i=>i.oninput=()=>{T()[+i.dataset.tt].text=i.value;siteSave()});
