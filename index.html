@@ -179,7 +179,7 @@ header .logo.has-img{background:#fff;padding:3px;overflow:hidden}header .logo.ha
 .pvbox{position:relative;height:520px;overflow:hidden;border-radius:var(--r);border:1px solid var(--n100);background:var(--n50);margin-top:12px}.pvbox iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
 .sfull{position:fixed;inset:0;z-index:90;background:#000}.sfull iframe{width:100%;height:100%;border:0;background:#fff}.sfx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(17,24,39,.85);color:#fff;display:grid;place-items:center;z-index:2}
 .scats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scat{display:grid;justify-items:start;gap:2px;padding:12px;border:1.5px solid var(--n100);border-radius:var(--r);background:var(--card);font:inherit;color:var(--n900);text-align:left;cursor:pointer}
-.scat .gi2 svg{width:36px;height:36px;color:var(--act)}.scat b{font-size:14.5px;line-height:1.3}.scat small{font-size:11.5px;color:var(--n600)}.scat[aria-pressed=true]{border-color:var(--act);background:var(--act-t)}
+.scat .gi2 svg{width:36px;height:36px;color:var(--act)}.scat b{font-size:14.5px;line-height:1.3}.scat small{font-size:11.5px;color:var(--n600)}.scat[aria-pressed=true]{border-color:var(--act);background:var(--act-t)}.scat .sw3{display:block;width:100%;height:10px;border-radius:99px;margin-bottom:8px;border:1px solid var(--n100)}.scat .hl{font-size:12px;color:var(--n700);margin-top:4px;line-height:1.35}.scat[aria-pressed=true]{box-shadow:0 0 0 2px var(--act)}
 .thg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.thm{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px;border:1.5px solid var(--n100);border-radius:var(--r);background:var(--card);font:inherit;text-align:left;cursor:pointer;color:var(--n900)}
 .thm .sw{grid-row:1/3;width:40px;height:40px;border-radius:10px;border:1px solid var(--n100)}.thm b{font-size:13.5px}.thm small{font-size:11px;color:var(--n600)}.thm[aria-pressed=true]{border-color:var(--act);background:var(--act-t)}
 .logor{display:flex;gap:16px;align-items:center}.lgbox{width:84px;height:84px;border-radius:18px;border:1.5px dashed var(--n300);display:grid;place-items:center;flex:none;overflow:hidden;background:#fff}.lgbox img{width:100%;height:100%;object-fit:contain}.lgbox svg{width:36px;height:36px;color:var(--n300)}
@@ -2223,27 +2223,78 @@ const SITE_CATS=[
   {id:'boutique',name:'ડિઝાઇનર બુટિક',en:'Designer Boutique',gid:'gown',sv:[['gown','ડિઝાઇનર ડ્રેસ'],['gown','ગાઉન'],['kurti','પાર્ટી વેર'],['blouse','કસ્ટમ ફેશન']]},
   {id:'alter',name:'ફેરફાર અને રિપેર',en:'Alteration & Repair',gid:'a_fit',sv:[['a_fit','ફિટિંગ'],['a_waist','સાઇઝ નાની-મોટી'],['a_len','લંબાઈ સુધારો'],['a_zip','ચેન / બટન રિપેર']]},
   {id:'uniform',name:'યુનિફોર્મ / બલ્ક',en:'Uniform & Bulk',gid:'shirt',sv:[['kshirt','સ્કૂલ યુનિફોર્મ'],['shirt','કોર્પોરેટ યુનિફોર્મ'],['jacket','હોટેલ યુનિફોર્મ'],['pant','બલ્ક ઓર્ડર']]},
-  {id:'family',name:'આખા પરિવાર માટે',en:'Complete Family Tailoring',gid:'kurta',sv:[['shirt','પુરુષો'],['blouse','લેડીઝ'],['frock','બાળકો'],['chaniya','બ્રાઇડલ'],['a_fit','ફેરફાર']]},
+  {id:'family',name:'આખા પરિવાર માટે (માસ્ટર)',en:'Complete Family Tailoring',gid:'kurta',sv:[['shirt','પુરુષો'],['blouse','લેડીઝ'],['frock','બાળકો'],['chaniya','બ્રાઇડલ'],['a_fit','ફેરફાર']]},
 ];
 const SCAT=id=>SITE_CATS.find(c=>c.id===id);
 // 9 visual identities: colours, fonts, hero and card style
 const THEMES={
-  men:{n:'મેન્સ — બ્લેક અને ગોલ્ડ',bg:'#0d0d0f',sf:'#17171b',tx:'#f3efe6',mu:'#a8a29a',ac:'#c9a24b',on:'#0d0d0f',ln:'rgba(201,162,75,.28)',hf:'Playfair Display',hero:'split',card:'line',r:2,dark:1,sv:'menu',st:'ledger',mo:'slide',ord:'hero services stats about featured gallery categories experience how why testimonials reviews booking contact footer'},
-  ladies:{n:'લેડીઝ — રોઝ અને ક્રીમ',bg:'#fbf6f2',sf:'#ffffff',tx:'#3b2430',mu:'#8a6f78',ac:'#b4566f',on:'#fff',ln:'rgba(180,86,111,.2)',hf:'Cormorant Garamond',hero:'arch',card:'soft',r:22,sv:'tiles',st:'center',mo:'soft',ord:'hero about featured services categories gallery stats experience testimonials reviews why how booking contact footer'},
-  kids:{n:'કિડ્સ — પેસ્ટલ',bg:'#fff9ef',sf:'#ffffff',tx:'#2f2a4a',mu:'#6f6a8f',ac:'#ff7a59',ac2:'#5ec2b7',on:'#fff',ln:'rgba(94,194,183,.3)',hf:'Baloo Bhai 2',bf:'Baloo Bhai 2',hero:'blob',card:'pill',r:28,sv:'chips',st:'bubble',mo:'pop',ord:'hero categories services gallery how stats why testimonials reviews booking featured about experience contact footer'},
-  bridal:{n:'બ્રાઇડલ — મરૂન અને ગોલ્ડ',bg:'#2a0a10',sf:'#3a1018',tx:'#fbf1e3',mu:'#d8bfa6',ac:'#d9a94a',on:'#2a0a10',ln:'rgba(217,169,74,.3)',hf:'Cinzel',hero:'full',card:'frame',r:4,dark:1,sv:'frame',st:'frame',mo:'curtain',ord:'hero featured about experience gallery services categories testimonials reviews stats how why booking contact footer'},
-  ethnic:{n:'એથનિક — બેજ અને મરૂન',bg:'#f3ead9',sf:'#fbf6ec',tx:'#3d1f1a',mu:'#7d5f52',ac:'#7a1f2b',on:'#fff',ln:'rgba(122,31,43,.22)',hf:'Yeseva One',hero:'arch',card:'frame',r:10,sv:'menu',st:'ledger',mo:'rise',ord:'hero about experience services categories gallery featured why stats testimonials reviews how booking contact footer'},
-  boutique:{n:'બુટિક — મિનિમલ એડિટોરિયલ',bg:'#f7f5f2',sf:'#ffffff',tx:'#141414',mu:'#6b6b6b',ac:'#141414',on:'#fff',ln:'rgba(20,20,20,.14)',hf:'DM Serif Display',hero:'editorial',card:'line',r:0,sv:'index',st:'editorial',mo:'mask',ord:'hero featured gallery about services categories stats testimonials reviews how booking contact why experience footer'},
-  alter:{n:'ઓલ્ટરેશન — વ્હાઇટ અને નેવી',bg:'#ffffff',sf:'#f3f6fa',tx:'#0b2545',mu:'#5b6b82',ac:'#13315c',ac2:'#e0a800',on:'#fff',ln:'rgba(19,49,92,.16)',hf:'Poppins',hero:'split',card:'soft',r:14,sv:'rows',st:'band',mo:'quick',ord:'hero services how gallery stats why reviews testimonials booking contact about experience categories featured footer'},
-  uniform:{n:'યુનિફોર્મ — બ્લુ કોર્પોરેટ',bg:'#f5f8ff',sf:'#ffffff',tx:'#0f1e3d',mu:'#55627d',ac:'#1d4ed8',on:'#fff',ln:'rgba(29,78,216,.16)',hf:'Poppins',hero:'split',card:'soft',r:12,sv:'grid',st:'band',mo:'grid',ord:'hero stats services about why how gallery categories experience featured reviews testimonials booking contact footer'},
-  family:{n:'ફેમિલી — ક્રીમ અને બ્રાઉન',bg:'#f6efe6',sf:'#fffaf3',tx:'#3b2a1e',mu:'#7d6a5a',ac:'#7b4a2a',ac2:'#c08a3e',on:'#fff',ln:'rgba(123,74,42,.2)',hf:'Fraunces',hero:'card',card:'soft',r:18,sv:'tiles',st:'ledger',mo:'fade',ord:'hero stats about services categories featured gallery experience why how testimonials reviews booking contact footer'},
+  men:{n:'મેન્સ — નેવી અને આઇવરી',bg:'#0b1220',sf:'#121b2e',tx:'#eef2f7',mu:'#9aa5b8',ac:'#c9b27c',on:'#0b1220',ln:'rgba(201,178,124,.26)',hf:'Playfair Display',hero:'split',card:'line',r:2,dark:1,sv:'menu',st:'ledger',mo:'slide',ord:'hero services focus stats about featured gallery categories experience how why testimonials reviews booking contact footer'},
+  ladies:{n:'લેડીઝ — બ્લશ પિંક અને લવંડર',bg:'#fff6f7',sf:'#ffffff',tx:'#3a2033',mu:'#86677a',ac:'#c04f7a',ac2:'#8c6cc4',on:'#fff',ln:'rgba(192,79,122,.18)',hf:'Cormorant Garamond',hero:'arch',card:'soft',r:22,sv:'tiles',st:'center',mo:'soft',ord:'hero featured focus services gallery about stats testimonials reviews why how experience categories booking contact footer'},
+  kids:{n:'કિડ્સ — પેસ્ટલ આકાશી અને કોરલ',bg:'#f3faff',sf:'#ffffff',tx:'#22314a',mu:'#5d6d85',ac:'#ff6f61',ac2:'#3fbf9f',on:'#fff',ln:'rgba(63,191,159,.28)',hf:'Baloo Bhai 2',bf:'Baloo Bhai 2',hero:'blob',card:'pill',r:28,sv:'chips',st:'bubble',mo:'pop',ord:'hero focus services gallery why how stats testimonials reviews booking categories featured about experience contact footer'},
+  bridal:{n:'બ્રાઇડલ — મરૂન અને ગોલ્ડ',bg:'#2a0a10',sf:'#3a1018',tx:'#fbf1e3',mu:'#d8bfa6',ac:'#d9a94a',on:'#2a0a10',ln:'rgba(217,169,74,.3)',hf:'Cinzel',hero:'full',card:'frame',r:4,dark:1,sv:'frame',st:'frame',mo:'curtain',ord:'hero featured focus about experience gallery services categories testimonials reviews stats how why booking contact footer'},
+  ethnic:{n:'એથનિક — બેજ અને મરૂન',bg:'#f3ead9',sf:'#fbf6ec',tx:'#3d1f1a',mu:'#7d5f52',ac:'#7a1f2b',on:'#fff',ln:'rgba(122,31,43,.22)',hf:'Yeseva One',hero:'arch',card:'frame',r:10,sv:'menu',st:'ledger',mo:'rise',ord:'hero focus about experience services categories gallery featured why stats testimonials reviews how booking contact footer'},
+  boutique:{n:'બુટિક — મિનિમલ એડિટોરિયલ',bg:'#f7f5f2',sf:'#ffffff',tx:'#141414',mu:'#6b6b6b',ac:'#141414',on:'#fff',ln:'rgba(20,20,20,.14)',hf:'DM Serif Display',hero:'editorial',card:'line',r:0,sv:'index',st:'editorial',mo:'mask',ord:'hero featured gallery focus about services categories stats testimonials reviews how booking contact why experience footer'},
+  alter:{n:'ઓલ્ટરેશન — વ્હાઇટ અને નેવી',bg:'#ffffff',sf:'#f3f6fa',tx:'#0b2545',mu:'#5b6b82',ac:'#13315c',ac2:'#e0a800',on:'#fff',ln:'rgba(19,49,92,.16)',hf:'Poppins',hero:'split',card:'soft',r:14,sv:'rows',st:'band',mo:'quick',ord:'hero focus services how gallery stats why reviews testimonials booking contact about experience categories featured footer'},
+  uniform:{n:'યુનિફોર્મ — બ્લુ કોર્પોરેટ',bg:'#f5f8ff',sf:'#ffffff',tx:'#0f1e3d',mu:'#55627d',ac:'#1d4ed8',on:'#fff',ln:'rgba(29,78,216,.16)',hf:'Poppins',hero:'split',card:'soft',r:12,sv:'grid',st:'band',mo:'grid',ord:'hero stats focus services how about why gallery categories experience featured reviews testimonials booking contact footer'},
+  family:{n:'માસ્ટર — ટીલ અને સફેદ',bg:'#f4f7f6',sf:'#ffffff',tx:'#1b2b2a',mu:'#5c6e6c',ac:'#0f766e',ac2:'#d99a2b',on:'#fff',ln:'rgba(15,118,110,.18)',hf:'Fraunces',hero:'card',card:'soft',r:18,sv:'tiles',st:'ledger',mo:'fade',ord:'hero focus stats about services gallery categories featured experience why how testimonials reviews booking contact footer'},
 };
+// Each category is a different website: who it speaks to, its menu, hero, special section, form and words.
+const PROF={
+  men:{nav:'bar',hero:'men',eb:"Men's Bespoke Tailoring",hl:'તમારા માપનું. તમારી સ્ટાઇલનું.',lead:'ઓફિસ, લગ્ન કે પાર્ટી — દરેક પ્રસંગે શરીર પર બરાબર બેસે તેવું ફિટિંગ.',cta:'માપ માટે સમય લો',chips:['ઓફિસ','લગ્ન','પાર્ટી','રોજિંદું'],
+    t:{services:'પુરુષોનાં કપડાં',focus:'તમારું ફિટ પસંદ કરો',gallery:'અમારું કામ',why:'પુરુષો અમને કેમ પસંદ કરે છે',how:'માપથી ડિલિવરી સુધી',booking:'માપ માટે સમય લો',contact:'દુકાને આવો'},
+    fe:'ફિટ',focus:[['સ્લિમ ફિટ','શરીરને અડીને — આધુનિક અને તીખો દેખાવ'],['રેગ્યુલર ફિટ','ન વધુ ઢીલું, ન વધુ ટાઇટ — રોજ માટે'],['કમ્ફર્ટ ફિટ','હળવાશવાળું — આખો દિવસ આરામ']],
+    why:['ખભા, છાતી અને કમરનું ચોક્કસ માપ','તમારા કાપડ પ્રમાણે કટિંગની સલાહ','ટ્રાયલ પછી જરૂર હોય તો ફેરફાર','નક્કી કરેલી તારીખે ડિલિવરી'],
+    how:[['માપ','શરીરનું પૂરું માપ'],['કાપડ અને સ્ટાઇલ','કોલર, ખિસ્સાં અને ફિટ નક્કી'],['સિલાઈ','અનુભવી કારીગર'],['ટ્રાયલ અને ડિલિવરી','ફિટિંગ ચકાસીને']]},
+  ladies:{nav:'center',hero:'center',eb:'Ladies Tailoring',hl:'તમે જે ડિઝાઇન વિચારો, એવું જ ફિટિંગ.',lead:'બ્લાઉઝ, કુર્તી, સલવાર સૂટ કે ચણિયા ચોળી — ફોટો બતાવો, અમે તમારા માપ પ્રમાણે સીવીએ.',cta:'ડિઝાઇનનો ફોટો મોકલો',chips:['રોજ','તહેવાર','લગ્ન','પાર્ટી'],
+    t:{services:'તમારા માટે શું સીવીએ',focus:'તમારી પસંદની ડિઝાઇન',gallery:'અમારી ડિઝાઇન',why:'તમને નિરાંત રહે તે માટે',how:'કેવી રીતે કામ થાય',booking:'માપ માટે સમય લો',contact:'અમને મળો'},
+    fe:'ડિઝાઇન',focus:[['ગળાની ડિઝાઇન','ગોળ, V, બોટ કે હાઈ-નેક — તમે કહો તેવી'],['બાંયની સ્ટાઇલ','સ્લીવલેસ, કોણી સુધી, પફ કે લાંબી બાંય'],['પાછળની ડિઝાઇન','ડોરી, બટન, ઊંડું ગળું કે કટ-વર્ક'],['અસ્તર અને ફિનિશ','અંદર અસ્તર, પેડ અને સાફ ફિનિશ']],
+    why:['તમારો ફોટો કે ડિઝાઇન જોઈને સિલાઈ','શરીરના માપ પ્રમાણે ફિટિંગ','ટ્રાયલ અને જરૂર હોય તો ફેરફાર','તહેવાર અને લગ્ન પહેલાં સમયસર'],
+    how:[['ડિઝાઇન બતાવો','ફોટો અથવા નમૂનો'],['માપ','આરામથી પૂરું માપ'],['સિલાઈ','દરેક વિગતનું ધ્યાન'],['ટ્રાયલ અને ડિલિવરી','ફિટિંગ ચકાસીને']]},
+  kids:{nav:'pill',hero:'kids',eb:'Kids Tailoring',hl:'નાનાં બાળકો માટે આરામદાયક, સુંદર કપડાં.',lead:'ઉંમર અને માપ પ્રમાણે સિલાઈ — અંદરથી નરમ ફિનિશ, રમવામાં આરામ, અને તમે કહો તો મોટાં થાય તેમ ખોલી શકાય એવો વધારાનો ગાળો.',cta:'બાળકના માપ માટે સમય લો',chips:['0–2 વર્ષ','3–5 વર્ષ','6–10 વર્ષ','11–14 વર્ષ'],
+    t:{services:'બાળકો માટે શું સીવીએ',focus:'ઉંમર પ્રમાણે',gallery:'નાના સ્ટાર્સનાં કપડાં',why:'માતા-પિતા કેમ નિશ્ચિંત રહે',how:'સરળ 4 પગલાં',booking:'બાળકના માપ માટે સમય લો',contact:'અમને મળો'},
+    fe:'ઉંમર',focus:[['0–2 વર્ષ','બેબી કપડાં — નરમ, ઢીલાં, સહેલાઈથી પહેરાવાય'],['3–5 વર્ષ','રમવામાં આરામ, મજબૂત સિલાઈ'],['6–10 વર્ષ','સ્કૂલ, બર્થડે અને તહેવાર'],['11–14 વર્ષ','મોટાં જેવી સ્ટાઇલ, બાળકનું ફિટિંગ']],
+    why:['અંદરથી નરમ ફિનિશ — ત્વચાને ન ખૂંચે','રમવામાં આરામ, મજબૂત સિલાઈ','તમે કહો તો વધારાનો ગાળો — મોટાં થાય તેમ ખોલી શકાય','બર્થડે અને તહેવાર પહેલાં સમયસર'],
+    how:[['માપ','બાળકનું ઝડપી માપ'],['ડિઝાઇન','તમે અને બાળક સાથે પસંદ કરો'],['સિલાઈ','નરમ ફિનિશ સાથે'],['ટ્રાયલ અને ડિલિવરી','પહેરાવીને ચકાસો']],
+    form:{extra:[['age','બાળકની ઉંમર (વર્ષ)','number']]}},
+  bridal:{nav:'royal',hero:'center',eb:'Bridal & Wedding Couture',hl:'તમારા જીવનના સૌથી ખાસ દિવસ માટે.',lead:'બ્રાઇડલ લહેંગા, વેડિંગ બ્લાઉઝ અને શેરવાની — લગ્નની તારીખ પ્રમાણે ટ્રાયલ સાથે.',cta:'લગ્નની તારીખ જણાવો',chips:['લહેંગા','વેડિંગ બ્લાઉઝ','શેરવાની','પરિવાર'],
+    t:{services:'લગ્ન માટેની સિલાઈ',focus:'લગ્નની તૈયારી — સૂચવેલું સમયપત્રક',gallery:'અમારું બ્રાઇડલ કામ',why:'તમારા ખાસ દિવસનું ધ્યાન',how:'કેવી રીતે કામ થાય',booking:'મુલાકાત નક્કી કરો',contact:'અમને મળો'},
+    fe:'સમયપત્રક',focus:[['લગ્નના 45 દિવસ પહેલાં','ડિઝાઇન નક્કી અને પૂરું માપ'],['30 દિવસ પહેલાં','પહેલી ટ્રાયલ'],['15 દિવસ પહેલાં','છેલ્લી ટ્રાયલ અને ફેરફાર'],['5 દિવસ પહેલાં','તૈયાર કપડાં તમારા હાથમાં']],
+    why:['લગ્નની તારીખ પ્રમાણે આખું આયોજન','એકથી વધુ ટ્રાયલ','ભારે કાપડ અને વર્કનું ખાસ ધ્યાન','આખા પરિવારનાં કપડાં એક જ જગ્યાએ'],
+    how:[['મુલાકાત','ડિઝાઇન અને બજેટ'],['માપ','વર-કન્યા અને પરિવાર'],['ટ્રાયલ','એકથી વધુ વાર'],['ડિલિવરી','લગ્ન પહેલાં, સમયસર']],
+    form:{dl:'લગ્નની તારીખ'}},
+  ethnic:{nav:'center',hero:'center',eb:'Ethnic & Traditional',hl:'પરંપરાનો રંગ, આજનું ફિટિંગ.',lead:'કુર્તા, પાયજામો, ધોતી અને પરંપરાગત ડ્રેસ — તહેવાર અને પ્રસંગ પ્રમાણે.',cta:'પ્રસંગ જણાવો',chips:['નવરાત્રિ','દિવાળી','લગ્ન','પૂજા'],
+    t:{services:'પરંપરાગત કપડાં',focus:'પ્રસંગ પ્રમાણે',gallery:'અમારું કામ',why:'પરંપરા સાથે ભરોસો',how:'કેવી રીતે કામ થાય',booking:'માપ માટે સમય લો',contact:'અમને મળો'},
+    fe:'પ્રસંગ',focus:[['નવરાત્રિ','કેડિયું, ચણિયા ચોળી — ગરબામાં આરામ'],['દિવાળી','કુર્તા-પાયજામો, પરિવાર માટે મેચિંગ'],['લગ્ન','શેરવાની, ધોતી અને ભારે કુર્તા'],['પૂજા અને પ્રસંગ','સાદું, શુદ્ધ અને આરામદાયક']],
+    why:['પરંપરાગત કટ, આજનું ફિટિંગ','પરિવાર માટે મેચિંગ સેટ','તહેવાર પહેલાં સમયસર','ઝીણી વિગતનું ધ્યાન'],
+    how:[['પ્રસંગ જણાવો','તહેવાર કે લગ્ન'],['માપ','આખા પરિવારનું'],['સિલાઈ','પરંપરાગત કટ'],['ટ્રાયલ અને ડિલિવરી','પ્રસંગ પહેલાં']]},
+  boutique:{nav:'mini',hero:'editorial',eb:'Designer Boutique',hl:'તમારી કલ્પના. અમારો કસબ.',lead:'ડિઝાઇનર ડ્રેસ, ગાઉન અને પાર્ટી વેર — તમારા માપ અને પસંદ પ્રમાણે, ફક્ત તમારા માટે.',cta:'ડિઝાઇન વિશે વાત કરો',chips:['ગાઉન','ઇન્ડો-વેસ્ટર્ન','પાર્ટી વેર','કસ્ટમ'],
+    t:{services:'કલેક્શન',focus:'તમારી ડિઝાઇન કેવી રીતે બને',gallery:'લુકબુક',why:'અમારો અભિગમ',how:'પ્રક્રિયા',booking:'ડિઝાઇન મુલાકાત',contact:'સ્ટુડિયો'},
+    fe:'પગલું',focus:[['વિચાર','ફોટો, સ્કેચ કે પ્રસંગ જણાવો'],['કાપડ અને રંગ','સાથે બેસીને પસંદગી'],['ફિટિંગ','એકથી વધુ ટ્રાયલ'],['ફિનિશ','દરેક ટાંકાનું ધ્યાન']],
+    why:['એક ડિઝાઇન — ફક્ત તમારા માટે','કાપડ અને રંગની સલાહ','એકથી વધુ ટ્રાયલ','ઝીણી ફિનિશ'],
+    how:[['મુલાકાત','તમારો વિચાર'],['સ્કેચ','ડિઝાઇન નક્કી'],['ટ્રાયલ','ફિટિંગ'],['ડિલિવરી','તૈયાર લુક']]},
+  alter:{nav:'corp',hero:'corp',eb:'Alteration & Repair',hl:'જૂનાં કપડાં, નવું ફિટિંગ.',lead:'લંબાઈ, કમર, ફિટિંગ, ચેન કે બટન — તમારાં ગમતાં કપડાં ફરી પહેરવા જેવાં બનાવીએ.',cta:'કામ વિશે પૂછો',chips:['લંબાઈ','કમર','ફિટિંગ','ચેન / બટન'],
+    t:{services:'ફેરફારનાં કામ',focus:'કયું કામ થાય છે',gallery:'પહેલાં અને પછી',why:'કેમ અમારી પાસે',how:'કેવી રીતે કામ થાય',booking:'કામ વિશે પૂછો',contact:'દુકાને આવો'},
+    fe:'કામ',focus:[['લંબાઈ ઓછી-વધુ','પેન્ટ, કુર્તી અને સાડીનો ફોલ'],['કમર અને ફિટિંગ','ઢીલું કે ટાઇટ — બરાબર કરીએ'],['ચેન અને બટન','બદલવી કે રિપેર'],['ફાટેલું સાંધવું','સાફ અને ઓછું દેખાય તેવું']],
+    why:['પહેલાં ભાવ, પછી કામ','કાપડ પ્રમાણે સાચી રીત','કહેલા દિવસે તૈયાર','નાનું કામ પણ ધ્યાનથી'],
+    how:[['કપડાં લાવો','શું કરવું છે તે બતાવો'],['માપ / પિન','પહેરીને નિશાન'],['કામ','ધ્યાનથી'],['લઈ જાઓ','પહેરીને ચકાસો']]},
+  uniform:{nav:'corp',hero:'corp',eb:'Uniform & Bulk Orders',hl:'તમારી આખી ટીમ માટે એકસરખા યુનિફોર્મ.',lead:'સ્કૂલ, કંપની, હોટેલ અને હોસ્પિટલ — પહેલાં સેમ્પલ મંજૂર કરો, પછી દરેકના માપ પ્રમાણે બલ્ક ઓર્ડર.',cta:'ક્વોટ માંગો',chips:['સ્કૂલ','કંપની','હોટેલ','હોસ્પિટલ'],
+    t:{services:'યુનિફોર્મ',focus:'કોના માટે',gallery:'અમારા યુનિફોર્મ',why:'સંસ્થાઓ કેમ પસંદ કરે છે',how:'બલ્ક ઓર્ડર કેવી રીતે',booking:'ક્વોટ માંગો',contact:'સંપર્ક'},
+    fe:'ક્ષેત્ર',focus:[['સ્કૂલ','શર્ટ, પેન્ટ, સ્કર્ટ અને ટ્યુનિક'],['કંપની / ઓફિસ','ફોર્મલ શર્ટ અને બ્લેઝર'],['હોટેલ / રેસ્ટોરન્ટ','શેફ કોટ અને સર્વિસ યુનિફોર્મ'],['હોસ્પિટલ / ક્લિનિક','સ્ક્રબ અને એપ્રન']],
+    why:['પહેલાં સેમ્પલ, પછી બલ્ક','દરેક વ્યક્તિનું અલગ માપ','આખા ઓર્ડરમાં એકસરખો રંગ અને કટ','નક્કી તારીખે ડિલિવરી'],
+    how:[['જરૂરિયાત','કેટલા નંગ, કેવું કાપડ'],['સેમ્પલ','એક નમૂનો અને મંજૂરી'],['માપ','દરેક વ્યક્તિનું'],['ડિલિવરી','નક્કી તારીખે, પેક કરીને']],
+    form:{seg:[['quote','ક્વોટ'],['sample','સેમ્પલ'],['visit','મુલાકાત']],extra:[['org','સંસ્થાનું નામ','text'],['qty','અંદાજે કેટલા નંગ','number']],dl:'જોઈતી તારીખ'}},
+  family:{nav:'tabs',hero:'master',eb:'Complete Family Tailoring',hl:'આખા પરિવાર માટે એક જ દરજી.',lead:'પુરુષો, મહિલાઓ, બાળકો અને લગ્ન — દરેકનું માપ, દરેકની પસંદ, એક જ જગ્યાએ.',cta:'એપોઇન્ટમેન્ટ લો',chips:[],
+    t:{services:'અમે શું સીવીએ છીએ',focus:'પરિવારમાં દરેક માટે',gallery:'અમારું કામ',why:'પરિવારો કેમ પસંદ કરે છે',how:'કેવી રીતે કામ થાય',booking:'એપોઇન્ટમેન્ટ / પૂછપરછ',contact:'અમને મળો'},
+    why:['આખા પરિવારનાં માપ એક જ જગ્યાએ સચવાય','દરેક ઉંમર અને પ્રસંગ માટે','ટ્રાયલ અને ફેરફાર','સમયસર ડિલિવરી'],
+    how:[['માપ','દુકાને આવો'],['ડિઝાઇન અને કાપડ','પસંદ નક્કી'],['સિલાઈ','અનુભવી કારીગર'],['ટ્રાયલ અને ડિલિવરી','ફિટિંગ ચકાસીને']]},
+};
+const MASTER_CATS=['men','ladies','kids','bridal','alter'];
 const PHOTO_GROUPS=[
   ['hero','મુખ્ય બેનર ફોટો',1],['interior','દુકાનના ફોટા',8],['work','સિલાઈ કામના ફોટા',12],
   ['men','પુરુષોનાં કપડાં',8,'men'],['ladies','લેડીઝ કપડાં',8,'ladies'],['kids','બાળકોનાં કપડાં',8,'kids'],['bridal','બ્રાઇડલ કામ',8,'bridal'],
   ['designer','ડિઝાઇનર કલેક્શન',8,'boutique'],['ba','ફેરફાર — પહેલાં / પછી (જોડીમાં)',8,'alter'],['gallery','બીજા ફોટા',12],
 ];
-const SECTIONS=[['hero','મુખ્ય બેનર'],['stats','આંકડા'],['about','અમારા વિશે'],['services','અમારી સેવાઓ'],['categories','કેટેગરી'],['featured','ખાસ ડિઝાઇન'],['gallery','કામના ફોટા'],['experience','અમારો અનુભવ'],['why','અમને કેમ પસંદ કરો'],['how','કેવી રીતે કામ થાય'],['testimonials','ગ્રાહકોના અનુભવ'],['reviews','Google રિવ્યૂ'],['booking','એપોઇન્ટમેન્ટ / પૂછપરછ'],['contact','સંપર્ક અને નકશો'],['footer','ફૂટર']];
+const SECTIONS=[['hero','મુખ્ય બેનર'],['stats','આંકડા'],['about','અમારા વિશે'],['services','અમારી સેવાઓ'],['focus','ખાસ વિભાગ (ગ્રાહક પ્રમાણે)'],['categories','કેટેગરી'],['featured','ખાસ ડિઝાઇન'],['gallery','કામના ફોટા'],['experience','અમારો અનુભવ'],['why','અમને કેમ પસંદ કરો'],['how','કેવી રીતે કામ થાય'],['testimonials','ગ્રાહકોના અનુભવ'],['reviews','Google રિવ્યૂ'],['booking','એપોઇન્ટમેન્ટ / પૂછપરછ'],['contact','સંપર્ક અને નકશો'],['footer','ફૂટર']];
 const STAT_DEF=[
   {id:'customers',t:'ખુશ ગ્રાહકો',ic:'users',src:'customers',on:true},
   {id:'orders',t:'કુલ ઓર્ડર',ic:'receipt',src:'orders',on:true},
@@ -2268,9 +2319,11 @@ function siteData(){const d=siteDefaults();const s=settings.site||{};
   // keep section/stat lists complete even when new ones are added in a later version
   const secs=(s.sections||[]).filter(x=>SECTIONS.some(([id])=>id===x.id));SECTIONS.forEach(([id])=>{if(!secs.some(x=>x.id===id))secs.push({id,on:d.sections.find(x=>x.id===id).on})});out.sections=secs;
   out.stats=(s.stats&&s.stats.length?s.stats:d.stats).map(x=>({...x}));
+  if(!out.cat||!THEMES[out.cat])out.cat=(s.theme&&s.theme!=='auto'&&THEMES[s.theme])?s.theme:((s.cats||[]).length===1&&THEMES[s.cats[0]]?s.cats[0]:'family');
+  out.cats=out.cat==='family'?[...MASTER_CATS]:[out.cat];out.theme='auto';out.accent='';out.font='theme';
   return out}
 function siteOrder(site,T){if(site.secCustom)return site.sections;const o=(T.ord||'').split(' ');const rank=id=>{const i=o.indexOf(id);return i<0?(id==='footer'?999:900):i};return [...site.sections].sort((a,b)=>rank(a.id)-rank(b.id))}
-function siteTheme(site){const id=site.theme&&site.theme!=='auto'?site.theme:(site.cats.length===1?site.cats[0]:'family');return {id,...(THEMES[id]||THEMES.family)}}
+function siteTheme(site){const id=site.cat&&THEMES[site.cat]?site.cat:(site.cats&&site.cats.length===1?site.cats[0]:'family');return {id,...(THEMES[id]||THEMES.family)}}
 
 // real numbers from the app; each counted on its own: people, orders and garments are different things
 function siteStatValue(st,site){
@@ -2313,62 +2366,70 @@ function siteHTML(site,o={}){
   const hf=site.font==='serif'?'"Playfair Display","Hind Vadodara",serif':site.font==='sans'?'"Poppins","Hind Vadodara",sans-serif':`"${T.hf}","Hind Vadodara",serif`;
   const bf=T.bf?`"${T.bf}",system-ui,sans-serif`:'"Hind Vadodara",system-ui,sans-serif';
   const desc=(site.about||`${name} — ${cats.map(c=>c.name).join(', ')}. માપ પ્રમાણે સિલાઈ, સમયસર ડિલિવરી.`).slice(0,300);
+  const P=PROF[T.id]||PROF.family;const bk=on('booking')&&waNum;
   const S={};const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
-  S.hero=()=>`<header class="hero h-${hero&&T.hero==='full'?'split':T.hero}${hero?'':' noimg'}" id="top">
-
+  S.hero=()=>`<header class="hero hx-${P.hero}${hero?'':' noimg'}" id="top">
    <div class="wrap hin">
     <div class="htxt rv">
-     <p class="eyebrow">${E(cats.map(c=>c.en).join(' • ')||'Tailoring')}</p>
-     <h1>${E(name)}</h1>
+     <p class="eyebrow">${E(P.eb)}</p>
+     <h1>${E(P.hl)}</h1>
      ${tag?`<p class="tag">${E(tag)}</p>`:''}
-     <p class="lead">${E(cats.map(c=>c.name).join(', '))}${years?` — ${years}+ વર્ષનો અનુભવ`:''}</p>
-     <div class="ctas">${waHello?`<a class="btn pri" href="${E(waHello)}" target="_blank" rel="noopener">${sic('wa')}WhatsApp કરો</a>`:''}${call?`<a class="btn sec" href="tel:+91${E(call.slice(-10))}">${sic('phone')}કૉલ કરો</a>`:''}${on('booking')?`<a class="btn ghost" href="#booking">એપોઇન્ટમેન્ટ ${sic('arrow')}</a>`:''}</div>
+     <p class="lead">${E(P.lead)}${years?` <span class="yrs">${years}+ વર્ષનો અનુભવ</span>`:''}</p>
+     <div class="ctas">${bk?`<a class="btn pri" href="#booking">${E(P.cta)} ${sic('arrow')}</a>`:''}${waHello?`<a class="btn ${bk?'sec':'pri'}" href="${E(waHello)}" target="_blank" rel="noopener">${sic('wa')}WhatsApp</a>`:''}${call?`<a class="btn ghost" href="tel:+91${E(call.slice(-10))}">${sic('phone')}કૉલ કરો</a>`:''}</div>
+     ${P.chips.length?`<ul class="hchips">${P.chips.map(c=>`<li>${E(c)}</li>`).join('')}</ul>`:''}
     </div>
     ${hero?`<div class="hart rv d2"><img src="${E(hero)}" alt="${E(name)} — સિલાઈ કામ" fetchpriority="high"></div>`:''}
-   </div></header>`;
+   </div>
+   ${T.id==='family'?`<div class="wrap mcats rv">${cats.map(c=>{const t=THEMES[c.id];return `<a class="mc" href="#f-${c.id}" style="--cb:${t.bg};--ct:${t.tx};--ca:${t.ac}"><b>${E(c.name)}</b><small>${E(c.en)}</small></a>`}).join('')}</div>`:''}
+  </header>`;
   S.stats=()=>stats.length>=1?`<section class="stats st-${T.st}" aria-label="આંકડા"><div class="wrap sgrid sg-${T.st} n${Math.min(stats.length,4)}">${stats.map((s,i)=>`<div class="stat rv d${i%4}"><b class="cnt" data-to="${s.f.k?s.v/1000:s.v}" data-fmt="${s.f.k?'k':s.suf==='%'?'pct':'n'}">${E(s.f.txt)}</b><span>${E(s.t)}</span></div>`).join('')}</div></section>`:'';
   S.about=()=>`<section id="about" class="about"><div class="wrap two">
     <div class="rv"><p class="eyebrow">અમારા વિશે</p><h2>${E(name)}</h2><p class="body">${E(site.about||`અમે ${cats.map(c=>c.name).join(', ')} માટે ગ્રાહકના માપ પ્રમાણે સિલાઈ કરીએ છીએ. દરેક જોડ પર ટેગ નંબર, માપ પ્રમાણે કટિંગ અને સમયસર ડિલિવરી — એ અમારો નિયમ છે.`)}</p>
      ${site.hours?`<p class="meta">${sic('clock')}${E(site.hours)}</p>`:''}${site.address?`<p class="meta">${sic('pin')}${E(site.address)}</p>`:''}</div>
     ${imgs('interior').length?`<div class="mosaic rv d2">${imgs('interior').slice(0,3).map((u,i)=>`<img class="m${i}" src="${E(u)}" alt="${E(name)} દુકાન" loading="lazy">`).join('')}</div>`:''}
   </div></section>`;
-  S.services=()=>`<section id="services" class="services"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમારી સેવાઓ</p><h2>અમે શું સીવીએ છીએ</h2></div>
+  S.services=()=>`<section id="services" class="services"><div class="wrap"><div class="shd rv"><p class="eyebrow">સેવાઓ</p><h2>${E(P.t.services)}</h2></div>
     <ol class="sv sv-${T.sv}">${svc.map((x,i)=>`<li class="svc rv d${i%4}"><span class="sn">${T.sv==='frame'?ROM[i]||i+1:String(i+1).padStart(2,'0')}</span><b>${E(x.n)}</b><i class="ld" aria-hidden="true"></i><span class="price">${site.showPrice&&priceOf(x.g)?'₹'+priceOf(x.g).toLocaleString('en-IN')+' થી':'માપ પ્રમાણે'}</span></li>`).join('')}</ol></div></section>`;
+  S.focus=()=>{
+    if(T.id==='family')return `<section id="focus" class="focus fx-family"><div class="wrap"><div class="shd rv"><p class="eyebrow">પરિવાર</p><h2>${E(P.t.focus)}</h2></div><div class="mpanels">${cats.map((c,i)=>{const t=THEMES[c.id],pp=PROF[c.id];return `<article class="mp rv d${i%3}" id="f-${c.id}" style="--pb:${t.bg};--ps:${t.sf};--pt:${t.tx};--pm:${t.mu};--pa:${t.ac};--pf:'${t.hf}'"><p class="pe">${E(c.en)}</p><h3>${E(c.name)}</h3><p class="pl">${E(pp.hl)}</p><ul>${c.sv.map(([g,n])=>`<li>${E(n)}</li>`).join('')}</ul>${bk?`<a href="#booking">${E(pp.cta)} ${sic('arrow')}</a>`:''}</article>`}).join('')}</div></div></section>`;
+    if(!P.focus)return '';
+    return `<section id="focus" class="focus fx-${T.id}"><div class="wrap"><div class="shd rv"><p class="eyebrow">${E(P.fe)}</p><h2>${E(P.t.focus)}</h2></div><ol class="fgrid">${P.focus.map(([a,b],i)=>`<li class="fi rv d${i%4}">${T.id==='men'?`<span class="fit" style="--w:${[46,60,76][i]||60}%"><i></i></span>`:`<span class="fn">${T.id==='bridal'?ROM[i]:String(i+1).padStart(2,'0')}</span>`}<b>${E(a)}</b><small>${E(b)}</small></li>`).join('')}</ol></div></section>`};
   S.categories=()=>cats.length>1?`<section class="cats"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેટેગરી</p><h2>દરેક માટે સિલાઈ</h2></div><div class="catg">${cats.map((c,i)=>{const im=imgs(c.id==='boutique'?'designer':c.id==='alter'?'ba':c.id)[0];return `<a class="cat rv d${i%4}" href="#gallery">${im?`<img src="${E(im)}" alt="${E(c.name)}" loading="lazy">`:`<span class="cph"><em>${E(c.en)}</em></span>`}<span class="catl"><b>${E(c.name)}</b><small>${E(c.en)}</small></span></a>`}).join('')}</div></div></section>`:'';
   S.featured=()=>featured.length>=2?`<section class="featured"><div class="wrap"><div class="shd rv"><p class="eyebrow">ખાસ ડિઝાઇન</p><h2>અમારી પસંદગીની ડિઝાઇન</h2></div><div class="feat">${featured.map((u,i)=>`<figure class="rv d${i%3}"><img src="${E(u)}" alt="ડિઝાઇન ${i+1}" loading="lazy"></figure>`).join('')}</div></div></section>`:'';
-  S.gallery=()=>gal.length||baPairs.length?`<section id="gallery" class="gallery"><div class="wrap"><div class="shd rv"><p class="eyebrow">કામના ફોટા</p><h2>અમારું કામ</h2></div>
+  S.gallery=()=>gal.length||baPairs.length?`<section id="gallery" class="gallery"><div class="wrap"><div class="shd rv"><p class="eyebrow">કામના ફોટા</p><h2>${E(P.t.gallery)}</h2></div>
     ${gal.length?`<div class="ggrid">${gal.map((u,i)=>`<button type="button" class="gi rv d${i%4}" data-lb="${i}"><img src="${E(u)}" alt="સિલાઈ કામ ${i+1}" loading="lazy"></button>`).join('')}</div>`:''}
     ${baPairs.length?`<h3 class="bah rv">ફેરફાર — પહેલાં અને પછી</h3><div class="bag">${baPairs.map(([a,b])=>`<div class="ba rv"><figure><img src="${E(a)}" alt="પહેલાં" loading="lazy"><figcaption>પહેલાં</figcaption></figure><figure><img src="${E(b)}" alt="પછી" loading="lazy"><figcaption>પછી</figcaption></figure></div>`).join('')}</div>`:''}
   </div></section>`:'';
   S.experience=()=>years?`<section class="exp"><div class="wrap expi rv"><b class="cnt big" data-to="${years}" data-fmt="n">${years}</b><div><p class="eyebrow">અમારો અનુભવ</p><h2>${years} વર્ષથી વિશ્વાસની સિલાઈ</h2><p class="body">${E(site.since)} થી ${E(name)} ગ્રાહકોના માપ અને પસંદ પ્રમાણે કપડાં સીવે છે.</p></div></div></section>`:'';
   const whyList=(site.why||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const whyDef=['માપ પ્રમાણે પરફેક્ટ ફિટિંગ','સમયસર ડિલિવરી, તારીખ પહેલાં યાદ','દરેક જોડ પર ટેગ નંબર — ભૂલ નહીં','ટ્રાયલ અને જરૂર હોય તો ફેરફાર'];
-  S.why=()=>`<section class="why"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમને કેમ પસંદ કરો</p><h2>નાની વાતોનું મોટું ધ્યાન</h2></div><div class="whyg">${(whyList.length?whyList:whyDef).slice(0,6).map((t,i)=>`<div class="wy rv d${i%4}"><span class="wn">${String(i+1).padStart(2,'0')}</span><p>${E(t)}</p></div>`).join('')}</div></div></section>`;
-  S.how=()=>`<section class="how"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેવી રીતે કામ થાય</p><h2>ચાર સરળ પગલાં</h2></div><ol class="steps">${[['tape','માપ','દુકાને આવો અથવા અમે માપ લઈએ'],['scissors','ડિઝાઇન અને કાપડ','ડિઝાઇન નક્કી કરો, કાપડ આપો'],['needle','સિલાઈ','અનુભવી કારીગર કામ કરે'],['check','ટ્રાયલ અને ડિલિવરી','ફિટિંગ ચકાસી સમયસર ડિલિવરી']].map(([ic,t,d],i)=>`<li class="rv d${i}"><span class="sn">${i+1}</span>${sic(ic)}<b>${t}</b><small>${d}</small></li>`).join('')}</ol></div></section>`;
+  const whyDef=P.why;
+  S.why=()=>`<section class="why"><div class="wrap"><div class="shd rv"><p class="eyebrow">અમને કેમ પસંદ કરો</p><h2>${E(P.t.why)}</h2></div><div class="whyg">${(whyList.length?whyList:whyDef).slice(0,6).map((t,i)=>`<div class="wy rv d${i%4}"><span class="wn">${String(i+1).padStart(2,'0')}</span><p>${E(t)}</p></div>`).join('')}</div></div></section>`;
+  S.how=()=>`<section class="how"><div class="wrap"><div class="shd rv"><p class="eyebrow">કેવી રીતે કામ થાય</p><h2>${E(P.t.how)}</h2></div><ol class="steps">${P.how.map(([t,d],i)=>`<li class="rv d${i}"><span class="sn">${i+1}</span><b>${E(t)}</b><small>${d}</small></li>`).join('')}</ol></div></section>`;
   const tm=(site.testimonials||[]).filter(t=>t.name&&t.text);
   S.testimonials=()=>tm.length?`<section class="testi"><div class="wrap"><div class="shd rv"><p class="eyebrow">ગ્રાહકોના અનુભવ</p><h2>ગ્રાહકો શું કહે છે</h2></div><div class="tgrid">${tm.map((t,i)=>`<blockquote class="tq rv d${i%3}"><div class="stars" aria-label="${num(t.stars)||5} સ્ટાર">${'★'.repeat(Math.max(1,Math.min(5,num(t.stars)||5)))}</div><p>${E(t.text)}</p><cite>${E(t.name)}</cite></blockquote>`).join('')}</div></div></section>`:'';
   S.reviews=()=>site.reviewsUrl?`<section class="reviews"><div class="wrap revi rv">${sic('google','gg')}<div><h2>Google પર અમારા રિવ્યૂ</h2><p class="body">અમારા ગ્રાહકોએ Google પર લખેલા અનુભવ વાંચો, અથવા તમારો અનુભવ લખો.</p></div><a class="btn sec" href="${E(site.reviewsUrl)}" target="_blank" rel="noopener">રિવ્યૂ જુઓ ${sic('arrow')}</a></div></section>`:'';
   S.booking=()=>waNum?`<section id="booking" class="booking"><div class="wrap two">
-    <div class="rv"><p class="eyebrow">એપોઇન્ટમેન્ટ / પૂછપરછ</p><h2>માપ માટે સમય લો</h2><p class="body">ફોર્મ ભરો — તમારી વિગત સાથે WhatsApp મેસેજ તૈયાર થઈને અમને મળશે. ડિઝાઇનનો ફોટો હોય તો સાથે મોકલો.</p></div>
+    <div class="rv"><p class="eyebrow">એપોઇન્ટમેન્ટ / પૂછપરછ</p><h2>${E(P.t.booking)}</h2><p class="body">ફોર્મ ભરો — તમારી વિગત સાથે WhatsApp મેસેજ તૈયાર થઈને અમને મળશે. ડિઝાઇનનો ફોટો હોય તો સાથે મોકલો.</p></div>
     <form class="bf rv d2" id="bf" novalidate>
-     <div class="seg" role="radiogroup">${[['appt','એપોઇન્ટમેન્ટ'],['enq','પૂછપરછ'],['custom','કસ્ટમ સિલાઈ']].map(([v,l],i)=>`<label><input type="radio" name="bt" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('')}</div>
+     <div class="seg" role="radiogroup">${(P.form&&P.form.seg||[['appt','એપોઇન્ટમેન્ટ'],['enq','પૂછપરછ'],['custom','કસ્ટમ સિલાઈ']]).map(([v,l],i)=>`<label><input type="radio" name="bt" value="${v}" ${i?'':'checked'}><span>${l}</span></label>`).join('')}</div>
      <label>તમારું નામ *<input name="n" required autocomplete="name"></label>
      <label>મોબાઇલ નંબર *<input name="m" required inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,14}"></label>
+     ${(P.form&&P.form.extra||[]).map(([k,l,ty])=>`<label>${E(l)}<input name="${k}" type="${ty}" ${ty==='number'?'inputmode="numeric" min="0"':''} data-xl="${E(l)}"></label>`).join('')}
      <label>શું સીવડાવવું છે?<select name="s">${svc.map(x=>`<option>${E(x.n)}</option>`).join('')}<option>બીજું</option></select></label>
-     <div class="r2"><label>આવવાની / ડિલિવરી તારીખ<input type="date" name="d"></label><label>સમય<select name="t"><option>સવારે</option><option>બપોરે</option><option>સાંજે</option></select></label></div>
+     <div class="r2"><label>${E(P.form&&P.form.dl||'આવવાની / ડિલિવરી તારીખ')}<input type="date" name="d" data-dl="${E(P.form&&P.form.dl||'તારીખ')}"></label><label>સમય<select name="t"><option>સવારે</option><option>બપોરે</option><option>સાંજે</option></select></label></div>
      <label>ડિઝાઇનનો ફોટો (મરજિયાત)<input type="file" name="f" accept="image/*"></label>
      <label>નોંધ<textarea name="x" rows="2"></textarea></label>
      <button class="btn pri wide" type="submit">${sic('wa')}WhatsApp પર મોકલો</button><p class="fm" role="status"></p>
     </form></div></section>`:'';
   S.contact=()=>`<section id="contact" class="contact"><div class="wrap two">
-    <div class="rv"><p class="eyebrow">સંપર્ક</p><h2>અમને મળો</h2>
+    <div class="rv"><p class="eyebrow">સંપર્ક</p><h2>${E(P.t.contact)}</h2>
      <ul class="cl">${site.address?`<li>${sic('pin')}<span>${E(site.address)}</span></li>`:''}${site.hours?`<li>${sic('clock')}<span>${E(site.hours)}</span></li>`:''}${call?`<li>${sic('phone')}<a href="tel:+91${E(call.slice(-10))}">${E(settings.phone||call)}</a></li>`:''}${ig?`<li>${sic('insta')}<a href="https://instagram.com/${E(ig)}" target="_blank" rel="noopener">@${E(ig)}</a></li>`:''}</ul>
      <div class="ctas">${waHello?`<a class="btn pri" href="${E(waHello)}" target="_blank" rel="noopener">${sic('wa')}WhatsApp</a>`:''}${mapGo?`<a class="btn sec" href="${E(mapGo)}" target="_blank" rel="noopener">${sic('pin')}રસ્તો બતાવો</a>`:''}</div></div>
     ${mapEmbed?`<div class="map rv d2"><iframe title="${E(name)} નકશો" src="${E(mapEmbed)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`:''}
   </div></section>`;
   S.footer=()=>`<footer class="foot"><div class="wrap fi"><div class="fb">${logo?`<img src="${E(logo)}" alt="" class="flogo">`:''}<b>${E(name)}</b></div><p>${E(tag)}</p><p class="small">© ${new Date().getFullYear()} ${E(name)}</p></div></footer>`;
   const body=ORDER.map(id=>S[id]?S[id]():'').join('');
-  const nav=[['about','અમારા વિશે'],['services','સેવાઓ'],['gallery','કામ'],['booking','એપોઇન્ટમેન્ટ'],['contact','સંપર્ક']].filter(([id])=>on(id)&&(id!=='gallery'||gal.length||baPairs.length)&&(id!=='booking'||waNum));
+  const nav=(P.nav==='mini'?[['gallery','લુકબુક'],['services','કલેક્શન'],['focus','પ્રક્રિયા'],['about','સ્ટુડિયો'],['booking','મુલાકાત'],['contact','સંપર્ક']]:[['focus',P.fe||'પરિવાર'],['services','સેવાઓ'],['gallery','કામ'],['about','અમારા વિશે'],['booking',P.nav==='corp'?P.cta:'એપોઇન્ટમેન્ટ'],['contact','સંપર્ક']]).filter(([id])=>id!=='focus'||P.focus||T.id==='family').filter(([id])=>!(P.nav==='tabs'&&id==='focus')).slice(0,5).filter(([id])=>on(id)&&(id!=='gallery'||gal.length||baPairs.length)&&(id!=='booking'||waNum));
   const ld={'@context':'https://schema.org','@type':'LocalBusiness',name,description:desc,telephone:call?'+91'+call.slice(-10):undefined,address:site.address||undefined,image:hero&&/^https?:/.test(hero)?hero:undefined,sameAs:ig?['https://instagram.com/'+ig]:undefined};
   return `<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2379,9 +2440,13 @@ ${logo?`<link rel="icon" href="${E(logo)}">`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}<\/script>
 <style>${siteCSS(T,ac,R,hf,bf)}</style></head>
 <body class="t-${T.id} mo-${T.mo||'fade'}${T.dark?' dark':''}">
-<nav class="nav" id="nav"><div class="wrap ni"><a class="nb" href="#top">${logo?`<img src="${E(logo)}" alt="" class="nlogo">`:`<span class="nmark">${sic('scissors')}</span>`}<b>${E(name)}</b></a>
- <div class="nl" id="nl">${nav.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('')}${waHello?`<a class="btn pri sm" href="${E(waHello)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
- ${nav.length?`<button class="nt" id="nt" aria-label="મેનુ" aria-expanded="false">${sic('menu')}</button>`:''}</div></nav>
+${P.nav==='corp'&&(site.hours||call)?`<div class="tstrip"><div class="wrap">${site.hours?`<span>${sic('clock')}${E(site.hours)}</span>`:''}${call?`<a href="tel:+91${E(call.slice(-10))}">${sic('phone')}${E(settings.phone||call)}</a>`:''}</div></div>`:''}
+<nav class="nav nv-${P.nav}" id="nav"><div class="wrap ni">
+ ${nav.length?`<button class="nt" id="nt" aria-label="મેનુ" aria-expanded="false">${sic('menu')}${P.nav==='mini'?'<span>મેનુ</span>':''}</button>`:''}
+ <a class="nb" href="#top">${logo?`<img src="${E(logo)}" alt="" class="nlogo">`:`<span class="nmark">${sic('scissors')}</span>`}<b>${E(name)}</b></a>
+ <div class="nl" id="nl">${nav.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('')}${bk&&['corp','bar'].includes(P.nav)?`<a class="btn pri sm" href="#booking">${E(P.cta)}</a>`:waHello?`<a class="btn pri sm" href="${E(waHello)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
+ ${waHello&&['center','royal','pill'].includes(P.nav)?`<a class="nwa" href="${E(waHello)}" target="_blank" rel="noopener" aria-label="WhatsApp">${sic('wa')}</a>`:''}
+ </div>${P.nav==='tabs'?`<div class="ntabs"><div class="wrap">${cats.map(c=>`<a href="#f-${c.id}">${E(c.name.replace(/ \(.*\)/,''))}</a>`).join('')}</div></div>`:''}</nav>
 <main>${body}</main>
 ${waHello||call?`<div class="mbar">${call?`<a href="tel:+91${E(call.slice(-10))}">${sic('phone')}કૉલ</a>`:''}${waHello?`<a class="w" href="${E(waHello)}" target="_blank" rel="noopener">${sic('wa')}WhatsApp</a>`:''}${mapGo?`<a href="${E(mapGo)}" target="_blank" rel="noopener">${sic('pin')}રસ્તો</a>`:''}</div>
 ${waHello?`<a class="fwa" href="${E(waHello)}" target="_blank" rel="noopener" aria-label="WhatsApp">${sic('wa')}</a>`:''}`:''}
@@ -2519,6 +2584,43 @@ section.stats.st-band{background:var(--ac)!important;border:0}.sg-band .stat{col
 .t-men .revi,.t-boutique .revi{background:transparent;border:0;border-block:1px solid var(--ln);border-radius:0;padding:28px 0}
 .t-kids .revi{border:2px dashed var(--ac2);text-align:center;justify-items:center}.t-uniform .revi,.t-alter .revi{background:var(--ac);color:var(--on);border:0}.t-uniform .revi .body,.t-alter .revi .body{color:color-mix(in srgb,var(--on) 80%,transparent)}.t-uniform .revi .gg,.t-alter .revi .gg{color:var(--on)}.t-uniform .revi .btn.sec,.t-alter .revi .btn.sec{border-color:var(--on);color:var(--on)}
 .t-ladies .revi,.t-bridal .revi{text-align:center;justify-items:center}
+/* ===== nav: a different menu for every audience ===== */
+.nwa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#16a34a}.nwa .si{width:24px;height:24px}
+.tstrip{background:var(--tx);color:var(--bg);font-size:13px}.tstrip .wrap{display:flex;gap:18px;justify-content:space-between;align-items:center;min-height:34px;flex-wrap:wrap}.tstrip span,.tstrip a{display:flex;gap:6px;align-items:center;text-decoration:none}.tstrip .si{width:15px;height:15px}.tstrip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.nv-bar .nl a:not(.btn){text-transform:uppercase;letter-spacing:.12em;font-size:12.5px}.nv-bar .nb b{letter-spacing:.02em}.nv-bar .nt{order:3}
+.nv-center .ni,.nv-royal .ni,.nv-pill .ni{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}.nv-center .nb,.nv-royal .nb,.nv-pill .nb{justify-content:center}
+.nv-royal .nb b{font-size:15px;text-transform:uppercase;letter-spacing:.08em}@media (min-width:481px){.nv-royal .nb b{font-size:18px;letter-spacing:.16em}}@media (max-width:600px){.tstrip span{display:none}.tstrip .wrap{justify-content:flex-end}}.nv-royal{border-bottom:3px double var(--ln)}
+.nv-pill{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 10px 0}.nv-pill .ni{background:color-mix(in srgb,var(--sf) 92%,transparent);border-radius:999px;box-shadow:0 10px 30px -16px rgba(34,49,74,.35);min-height:58px;padding:0 8px;backdrop-filter:blur(10px)}
+.nv-pill .nlogo{border-radius:50%}.nv-pill .nl.open{border-radius:24px;margin-top:8px;border:0;box-shadow:0 20px 40px -20px rgba(0,0,0,.3)}
+.nv-mini{background:var(--bg);border-bottom:1px solid var(--tx)}.nv-mini .nt{order:3;width:auto;gap:8px;padding:0 4px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;display:flex;align-items:center}
+.nv-mini .nl,.nv-mini .nl.open{display:none}.nv-mini .nl.open{display:flex;position:fixed;inset:0;z-index:-1;background:var(--bg);flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:90px 28px 40px;border:0}.nv-mini .nl.open a:not(.btn){font-family:var(--hf);font-size:clamp(34px,9vw,64px);color:var(--tx);border:0;padding:4px 0;font-weight:400}
+.nv-corp{background:var(--sf)}.nv-corp .nt{order:3}.nv-tabs .nt{order:3}.nv-bar .ni,.nv-corp .ni,.nv-tabs .ni,.nv-mini .ni{display:flex}
+.ntabs{border-top:1px solid var(--ln)}.ntabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.ntabs a{flex:none;text-decoration:none;font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px;background:color-mix(in srgb,var(--ac) 9%,transparent);color:var(--ac)}
+/* ===== hero: a different first screen for every audience ===== */
+.hero h1{font-size:clamp(34px,8.6vw,72px)}.hero .lead{max-width:640px}.yrs{display:inline-block;color:var(--ac);font-weight:700}
+.hchips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.hchips li{font-size:14px;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--ln);color:var(--mu)}
+.hx-men{background:radial-gradient(90% 70% at 100% 0,color-mix(in srgb,var(--ac) 12%,transparent),transparent 60%)}.hx-men .hchips{gap:0}.hx-men .hchips li{border:0;border-radius:0;padding:0 14px;text-transform:uppercase;letter-spacing:.14em;font-size:12px;border-left:1px solid var(--ln)}.hx-men .hchips li:first-child{padding-left:0;border-left:0}
+.hx-center .hin,.hx-master .hin{grid-template-columns:1fr!important;justify-items:center;text-align:center}.hx-center .ctas,.hx-center .hchips,.hx-master .ctas{justify-content:center}.hx-center .lead,.hx-master .lead{margin-inline:auto}.hx-center .hart,.hx-master .hart{max-width:980px;width:100%}
+.t-ladies .hx-center{background:radial-gradient(40% 40% at 10% 10%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),radial-gradient(40% 40% at 90% 30%,color-mix(in srgb,var(--ac2) 14%,transparent),transparent 70%)}.t-ladies .hero h1{font-style:italic;font-weight:500}.t-ladies .hchips li{border-color:color-mix(in srgb,var(--ac) 30%,transparent);color:var(--ac)}
+.t-bridal .hx-center h1{font-weight:500;letter-spacing:.02em}.t-bridal .hx-center .eyebrow::before,.t-bridal .hx-center .eyebrow::after{content:"";display:inline-block;width:36px;height:1px;background:var(--ac);vertical-align:middle;margin:0 12px}.t-bridal .hchips li{border-radius:0;border-color:var(--ac);color:var(--ac)}
+.hx-kids{background:radial-gradient(28% 22% at 8% 12%,#ffe3a3 0,transparent 70%),radial-gradient(26% 20% at 92% 8%,#c9f0e4 0,transparent 70%),radial-gradient(30% 24% at 85% 90%,#ffd6d1 0,transparent 70%);padding-bottom:72px}
+.hx-kids::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:radial-gradient(18px 16px at 18px 0,transparent 15px,var(--sf) 16px) 0 0/36px 28px repeat-x}
+.hx-kids h1{font-weight:800}.hx-kids .hchips li{border:0;color:#fff;font-weight:700}.hx-kids .hchips li:nth-child(4n+1){background:#ff8a7a}.hx-kids .hchips li:nth-child(4n+2){background:#3fbf9f}.hx-kids .hchips li:nth-child(4n+3){background:#f4b740}.hx-kids .hchips li:nth-child(4n){background:#7f8cf5}
+.hx-kids .hart img{border:8px solid #fff;border-radius:24px;box-shadow:0 24px 50px -24px rgba(34,49,74,.45)}
+.hx-editorial h1{font-size:clamp(46px,13vw,132px);line-height:.95;font-weight:400;letter-spacing:-.03em}.hx-editorial .htxt{border-bottom:1px solid var(--tx);padding-bottom:28px}.hx-editorial .hchips li{border-radius:0;border:0;border-bottom:1px solid var(--tx);padding:4px 0;margin-right:14px;color:var(--tx)}.hx-editorial .hin{grid-template-columns:1fr!important}
+.hx-corp{background:linear-gradient(180deg,var(--sf),var(--bg))}.hx-corp h1{font-weight:800;letter-spacing:-.02em}.hx-corp .htxt{border-left:4px solid var(--ac2,var(--ac));padding-left:18px}.hx-corp .hchips li{border-radius:8px;background:var(--bg);border-color:var(--ln);color:var(--tx)}.hx-corp .hchips li::before{content:"—";color:var(--ac);margin-right:6px}
+.mcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:36px}.mc{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:16px;background:var(--cb);color:var(--ct);text-decoration:none;border-bottom:4px solid var(--ca);transition:transform .25s}.mc:hover{transform:translateY(-4px)}.mc b{font-size:16px;line-height:1.3}.mc small{opacity:.75;font-size:12px}
+/* ===== audience section ===== */
+.fgrid{list-style:none;padding:0;display:grid;gap:12px}.fi{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln)}.fi b{font-family:var(--hf);font-size:21px;line-height:1.25}.fi small{color:var(--mu);font-size:15px}.fn{font-family:var(--hf);color:var(--ac);font-size:15px;letter-spacing:.08em}
+.fx-men .fi{background:transparent;border-radius:0;align-items:center;text-align:center;padding:28px 16px}.fit{display:block;width:120px;height:120px;position:relative;margin-bottom:10px}.fit i{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--w);height:100%;border:1.5px solid var(--ac);border-radius:46% 46% 6px 6px/22% 22% 6px 6px}.fit::before{content:"";position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:22px;height:22px;border:1.5px solid var(--ac);border-radius:50%}
+.fx-ladies .fi{border:0;box-shadow:0 14px 34px -26px rgba(58,32,51,.5)}.fx-ladies .fi b{font-style:italic;font-weight:500}.fx-ladies .fi::after{content:"";width:28px;height:1.5px;background:var(--ac);margin-top:6px}
+.fx-kids .fi{align-items:center;text-align:center;border:0;background:color-mix(in srgb,var(--c) 15%,#fff);border-radius:28px}.fx-kids .fi:nth-child(4n+1){--c:#ff8a7a}.fx-kids .fi:nth-child(4n+2){--c:#3fbf9f}.fx-kids .fi:nth-child(4n+3){--c:#f4b740}.fx-kids .fi:nth-child(4n){--c:#7f8cf5}.fx-kids .fi b{font-size:30px;font-weight:800;color:var(--c)}.fx-kids .fn{display:none}
+.fx-bridal .fgrid{position:relative;padding-left:28px;gap:0}.fx-bridal .fgrid::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:var(--ac)}.fx-bridal .fi{background:transparent;border:0;border-radius:0;padding:14px 0 26px;position:relative}.fx-bridal .fi::before{content:"";position:absolute;left:-25px;top:22px;width:11px;height:11px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 5px var(--bg)}
+.fx-ethnic .fi{border:2px solid var(--ac);outline:1px dashed var(--ln);outline-offset:-8px;border-radius:12px 12px 40px 40px}
+.fx-boutique .fgrid{gap:0;border-top:1.5px solid var(--tx)}.fx-boutique .fi{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;flex-direction:row;align-items:baseline;gap:16px;padding:22px 0}.fx-boutique .fi b{font-size:clamp(26px,6vw,44px);font-weight:400;min-width:40%}
+.fx-alter .fi,.fx-uniform .fi{border-left:4px solid var(--ac2,var(--ac));border-radius:var(--r)}.fx-alter .fi b,.fx-uniform .fi b{font-family:var(--bf);font-weight:800;font-size:18px}.fx-uniform .fi{border-left:0;border-top:4px solid var(--ac)}
+.mpanels{display:grid;gap:14px}.mp{padding:26px 22px;border-radius:18px;background:var(--pb);color:var(--pt);border:1px solid color-mix(in srgb,var(--pa) 25%,transparent);display:flex;flex-direction:column;gap:8px}.mp .pe{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pa);font-weight:700}.mp h3{font-family:var(--pf),"Hind Vadodara",serif;font-size:26px}.mp .pl{color:var(--pm)}
+.mp ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mp li{font-size:14px;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--pa) 12%,transparent)}.mp a{margin-top:auto;color:var(--pa);font-weight:700;text-decoration:none;display:inline-flex;gap:6px;align-items:center}.mp a .si{width:18px;height:18px}
 /* mobile CTA bar + floating WhatsApp */
 .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--bg);border-top:1px solid var(--ln);padding:8px 10px calc(8px + var(--safe));gap:8px}
 .mbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;border:1.5px solid var(--ln)}.mbar a.w{background:#16a34a;border-color:#16a34a;color:#fff}.mbar .si{width:20px;height:20px}
@@ -2540,11 +2642,13 @@ section.stats.st-band{background:var(--ac)!important;border:0}.sg-band .stat{col
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.thread path{stroke-dashoffset:0}}
 /* breakpoints: 375 / 481 / 768 / 1024 / 1440 */
 @media (max-width:374px){.wrap{padding:0 14px}.btn{padding:0 16px;font-size:15px}.seg span{font-size:12px}.r2{grid-template-columns:1fr}h1{font-size:36px}.stat{padding:16px 12px}}
-@media (min-width:481px){.sgrid.n3{grid-template-columns:repeat(3,1fr)}.sv-chips{grid-template-columns:repeat(3,1fr)}.ggrid{gap:10px}}
-@media (min-width:768px){section{padding:96px 0}.wrap{padding:0 32px}.sv-tiles,.sv-grid,.sv-frame{grid-template-columns:repeat(3,1fr)}.sv-menu{column-gap:56px}.catg{grid-template-columns:repeat(3,1fr)}.ggrid{grid-template-columns:repeat(3,1fr)}.sgrid.n4,.sgrid.n3{grid-template-columns:repeat(4,1fr)}.sgrid.n3{grid-template-columns:repeat(3,1fr)}
+@media (min-width:481px){.mcats{grid-template-columns:repeat(3,1fr)}.fgrid{grid-template-columns:repeat(2,1fr)}.fx-bridal .fgrid,.fx-boutique .fgrid{grid-template-columns:1fr}.sgrid.n3{grid-template-columns:repeat(3,1fr)}.sv-chips{grid-template-columns:repeat(3,1fr)}.ggrid{gap:10px}}
+@media (min-width:768px){section{padding:96px 0}.mpanels{grid-template-columns:repeat(2,1fr)}.fx-men .fgrid{grid-template-columns:repeat(3,1fr)}.wrap{padding:0 32px}.sv-tiles,.sv-grid,.sv-frame{grid-template-columns:repeat(3,1fr)}.sv-menu{column-gap:56px}.catg{grid-template-columns:repeat(3,1fr)}.ggrid{grid-template-columns:repeat(3,1fr)}.sgrid.n4,.sgrid.n3{grid-template-columns:repeat(4,1fr)}.sgrid.n3{grid-template-columns:repeat(3,1fr)}
  .feat{grid-template-columns:repeat(3,1fr)}.feat figure:first-child{grid-column:1/3;grid-row:1/3}.feat figure:first-child img{aspect-ratio:auto;height:100%}
  .whyg,.tgrid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.bag{grid-template-columns:repeat(2,1fr)}.revi{grid-template-columns:auto 1fr auto}.expi{grid-template-columns:auto 1fr;gap:40px}}
-@media (min-width:1024px){body{padding-bottom:0}.mbar{display:none}.fwa{display:grid}.nl{display:flex}.nt{display:none}.nl.open{position:static;flex-direction:row;padding:0;border:0}
+@media (min-width:1024px){body{padding-bottom:0}.mbar{display:none}.fwa{display:grid}.nl{display:flex}.nt{display:none}.nl.open{position:static;flex-direction:row;padding:0;border:0}.mcats{grid-template-columns:repeat(5,1fr)}.mpanels{grid-template-columns:repeat(3,1fr)}.fgrid{grid-template-columns:repeat(4,1fr)}.fx-men .fgrid{grid-template-columns:repeat(3,1fr)}.fx-bridal .fgrid{grid-template-columns:repeat(4,1fr);padding:28px 0 0}.fx-bridal .fgrid::before{left:0;right:0;top:8px;bottom:auto;width:auto;height:1px}.fx-bridal .fi{padding:20px 16px 0 0}.fx-bridal .fi::before{left:0;top:-19px}
+ .nv-center .ni,.nv-royal .ni{grid-template-columns:1fr;justify-items:center;padding:14px 0 10px;gap:8px}.nv-center .nwa,.nv-royal .nwa,.nv-pill .nwa{display:none}.nv-pill .ni{display:flex;justify-content:space-between;padding:0 10px 0 16px}.nv-pill .nb{justify-content:flex-start}
+ .nv-mini .nt{display:flex}.nv-mini .nl{display:none}.nv-mini .nl.open{display:flex;flex-direction:column;position:fixed;padding:110px 10vw 40px}.hx-corp .hin{grid-template-columns:1fr 1fr}
  .hero{padding:72px 0 96px}.hin{grid-template-columns:1.05fr .95fr;gap:64px}.h-editorial .hin{grid-template-columns:1fr}.h-full .hin{grid-template-columns:minmax(0,760px)}
  .two{grid-template-columns:1fr 1fr;gap:64px}.sv-tiles,.sv-grid,.sv-chips{grid-template-columns:repeat(4,1fr)}.sv-menu,.sv-rows{grid-template-columns:1fr 1fr;column-gap:56px;max-width:none}.catg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ggrid{grid-template-columns:repeat(4,1fr)}.steps{grid-template-columns:repeat(4,1fr)}.steps li{padding:64px 20px 24px}.steps .sn{top:18px}
  .whyg{grid-template-columns:repeat(3,1fr)}.tgrid{grid-template-columns:repeat(3,1fr)}.sg-bubble,.sg-frame{gap:20px}.stat{padding:28px 24px}}
@@ -2559,8 +2663,8 @@ if('IntersectionObserver' in window&&!rm){var io=new IntersectionObserver(functi
 var lb=d.getElementById('lb'),li=lb.querySelector('img');d.querySelectorAll('[data-lb]').forEach(function(b){b.onclick=function(){li.src=b.querySelector('img').src;lb.hidden=false}});lb.onclick=function(e){if(e.target!==li)lb.hidden=true};d.addEventListener('keydown',function(e){if(e.key==='Escape')lb.hidden=true});
 var bf=d.getElementById('bf');if(bf)bf.onsubmit=function(e){e.preventDefault();var f=new FormData(bf),msg=bf.querySelector('.fm');var n=(f.get('n')||'').trim(),m=(f.get('m')||'').replace(/\\D/g,'');
  if(!n){msg.textContent='નામ લખો';bf.n.focus();return}if(m.length<10){msg.textContent='સાચો મોબાઇલ નંબર લખો';bf.m.focus();return}
- var ty={appt:'એપોઇન્ટમેન્ટ',enq:'પૂછપરછ',custom:'કસ્ટમ સિલાઈ'}[f.get('bt')]||'પૂછપરછ',dt=f.get('d');
- var t='નમસ્તે ${esc(name).replace(/'/g,"\\'")},\\n'+ty+' માટે મેસેજ:\\nનામ: '+n+'\\nમોબાઇલ: '+m+'\\nસિલાઈ: '+f.get('s')+(dt?'\\nતારીખ: '+dt.split('-').reverse().join('/')+' ('+f.get('t')+')':'')+((f.get('x')||'').trim()?'\\nનોંધ: '+f.get('x').trim():'');
+ var rb=bf.querySelector('input[name=bt]:checked'),ty=rb?rb.nextElementSibling.textContent:'પૂછપરછ',dt=f.get('d'),dl=bf.d.getAttribute('data-dl')||'તારીખ',ex='';bf.querySelectorAll('[data-xl]').forEach(function(i){if(i.value.trim())ex+='\\n'+i.getAttribute('data-xl')+': '+i.value.trim()});
+ var t='નમસ્તે ${esc(name).replace(/'/g,"\\'")},\\n'+ty+' માટે મેસેજ:\\nનામ: '+n+'\\nમોબાઇલ: '+m+ex+'\\nસિલાઈ: '+f.get('s')+(dt?'\\n'+dl+': '+dt.split('-').reverse().join('/')+' ('+f.get('t')+')':'')+((f.get('x')||'').trim()?'\\nનોંધ: '+f.get('x').trim():'');
  var file=bf.f.files&&bf.f.files[0],url='https://wa.me/${waNum}?text='+encodeURIComponent(t+(file?'\\n(ડિઝાઇનનો ફોટો હવે મોકલું છું)':''));
  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:t}).then(function(){msg.textContent='મોકલાઈ ગયું — આભાર!'}).catch(function(){location.href=url});return}
  msg.textContent='WhatsApp ખૂલે છે…'+(file?' ડિઝાઇનનો ફોટો ચેટમાં જોડજો.':'');var a=d.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';d.body.appendChild(a);a.click();a.remove()};
@@ -2618,13 +2722,9 @@ function siteView(){
   $('#sdl')&&($('#sdl').onclick=()=>exportSite());
   bindSiteTab(S,tab);
 }
-function siteTypeTab(S,T){return `<div class="card"><h2>${ico('scissors','hi')}તમે શું કામ કરો છો?</h2><p class="mut" style="margin:0 0 12px">એક કે વધુ પસંદ કરો. એક જ પસંદ કરો તો તેની ખાસ થીમ લાગશે.</p>
-   <div class="scats">${SITE_CATS.map(c=>`<button type="button" class="scat" data-cat="${c.id}" aria-pressed="${S.cats.includes(c.id)}"><span class="gi2">${gsvg(c.gid)}</span><b>${esc(c.name)}</b><small>${esc(c.en)}</small></button>`).join('')}</div></div>
-  <div class="card"><h2>${ico('spark','hi')}થીમ</h2><p class="mut" style="margin:0 0 12px">હાલ: <b>${esc(THEMES[T.id].n)}</b>${S.theme==='auto'?' (આપમેળે)':''}</p>
-   <div class="thg"><button type="button" class="thm" data-th="auto" aria-pressed="${S.theme==='auto'}"><span class="sw" style="background:conic-gradient(#c9a24b,#b4566f,#5ec2b7,#7a1f2b,#1d4ed8,#c9a24b)"></span><b>આપમેળે</b><small>કેટેગરી પ્રમાણે</small></button>
-   ${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="thm" data-th="${k}" aria-pressed="${S.theme===k}"><span class="sw" style="background:linear-gradient(135deg,${t.bg} 0 50%,${t.ac} 50%)"></span><b>${esc(t.n.split(' — ')[0])}</b><small>${esc(t.n.split(' — ')[1]||'')}</small></button>`).join('')}</div>
-   <div class="g2" style="margin-top:16px"><label class="f">મુખ્ય રંગ (બદલવો હોય તો)<span style="display:flex;gap:8px;align-items:center"><input type="color" id="s_acc" value="${esc(S.accent||T.ac)}" style="width:56px;min-height:44px;padding:2px"><button type="button" class="btn ghost cmp" id="s_accr">થીમનો રંગ</button></span></label>
-   <label class="f">અક્ષર (ફોન્ટ)<select id="s_font">${[['theme','થીમ પ્રમાણે'],['serif','ક્લાસિક (Serif)'],['sans','મોડર્ન (Sans)']].map(([v,l])=>`<option value="${v}" ${S.font===v?'selected':''}>${l}</option>`).join('')}</select></label></div></div>`}
+function siteTypeTab(S,T){return `<div class="card"><h2>${ico('scissors','hi')}તમારી દુકાન કોના માટે છે?</h2><p class="mut" style="margin:0 0 12px">એક જ પસંદ કરો. આખી વેબસાઇટ — મેનુ, પહેલી સ્ક્રીન, વિભાગો, લખાણ, રંગ અને એનિમેશન — એ ગ્રાહકની નજરે બનશે. બધું જ કામ કરતા હો તો "આખા પરિવાર માટે (માસ્ટર)" પસંદ કરો.</p>
+   <div class="scats" role="radiogroup">${SITE_CATS.map(c=>{const t=THEMES[c.id],pp=PROF[c.id];return `<button type="button" class="scat" role="radio" data-cat="${c.id}" aria-pressed="${S.cat===c.id}" aria-checked="${S.cat===c.id}"><span class="sw3" style="background:linear-gradient(90deg,${t.bg} 0 40%,${t.ac} 40% 70%,${t.ac2||t.sf} 70%)"></span><b>${esc(c.name)}</b><small>${esc(c.en)}</small><small class="hl">${esc(pp.hl)}</small></button>`}).join('')}</div>
+   <p class="mut" style="margin:12px 0 0">હાલ: <b>${esc(THEMES[T.id].n)}</b></p></div>`}
 function siteInfoTab(S){const lg=settings.logo?src(settings.logo):'';return `<div class="card"><h2>${ico('user','hi')}લોગો</h2>
    <div class="logor"><span class="lgbox">${lg?`<img src="${esc(lg)}" alt="લોગો">`:ico('scissors')}</span><div><p class="mut" style="margin:0 0 8px">એક વાર અપલોડ કરો — એપ, કાર્ડ, QR, ફોટાની પટ્ટી અને વેબસાઇટ, બધે આ જ લોગો આવશે.</p>
    <label class="btn sec cmp">${ico('upload')}${lg?'લોગો બદલો':'લોગો અપલોડ કરો'}<input type="file" accept="image/*" id="s_logo" hidden></label>${lg?` <button type="button" class="btn ghost cmp" id="s_logox">કાઢો</button>`:''}</div></div></div>
@@ -2668,10 +2768,7 @@ function siteSecTab(S){if(!S.secCustom)S.sections=siteOrder(S,siteTheme(S)).map(
 function bindSiteTab(S,tab){
   const q=s=>app.querySelectorAll(s);
   if(tab==='type'){
-    q('[data-cat]').forEach(b=>b.onclick=()=>{const id=b.dataset.cat;S.cats=S.cats.includes(id)?S.cats.filter(x=>x!==id):[...S.cats,id];if(!S.cats.length){S.cats=[id];toast('ઓછામાં ઓછી એક કેટેગરી રાખો');}siteSave();rerender(siteView)});
-    q('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;S.accent='';siteSave();rerender(siteView)});
-    $('#s_acc').oninput=e=>{S.accent=e.target.value;siteSave()};$('#s_accr').onclick=()=>{S.accent='';siteSave();rerender(siteView)};
-    $('#s_font').onchange=e=>{S.font=e.target.value;siteSave()};
+    q('[data-cat]').forEach(b=>b.onclick=()=>{const id=b.dataset.cat;S.cat=id;S.cats=id==='family'?[...MASTER_CATS]:[id];S.theme='auto';S.accent='';S.font='theme';siteSave();rerender(siteView)});
   }
   if(tab==='info'){
     q('[data-sk]').forEach(i=>i.oninput=()=>{S[i.dataset.sk]=i.value;siteSave()});
